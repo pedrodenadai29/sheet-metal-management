@@ -1,0 +1,12 @@
+.DS_Store
+.env
+.env.*
+config.js
+node_modules/
+dist/
+coverage/
+*.log
+historico_chapa.xlsx
+carteira_chapa.xlsx
+facp03.ods
+dados_supabase/tables/*_rows.sql

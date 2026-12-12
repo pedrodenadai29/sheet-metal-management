@@ -1,0 +1,2938 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=20260805162730">
+<meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="checkpoint-safe" content="true">
+    <title>Gestão de Chapas</title>
+
+<meta name="apple-mobile-web-app-title" content="Chapas" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="stylesheet" href="style.css">
+
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js" defer></script>
+
+    <script>
+        // O inline script roda assim que o DOM estiver pronto, respeitando o carregamento do EmailJS
+        document.addEventListener("DOMContentLoaded", function() {
+            emailjs.init(window.ENV?.EMAILJS_PUBLIC_KEY || "YOUR_EMAILJS_PUBLIC_KEY");
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+
+</head>
+<body class="checking-session booting">
+
+<!-- OVERLAY ANTI-FLASH: aparece imediatamente, removido após boot -->
+<div id="boot-overlay">
+    <canvas id="boot-canvas"></canvas>
+    <div class="boot-grid"></div>
+    <div class="boot-road"></div>   <!-- ← linha de estrada no rodapé -->
+
+    <div class="boot-center">
+        <div class="boot-logo-ring">
+            <i class="fas fa-truck-fast"></i>
+        </div>
+        <div class="boot-brand-name">Facchini</div>
+        <div class="boot-brand-sub">Sistema de Gestão</div>
+
+        <div class="boot-progress-wrap">
+            <div class="boot-progress">
+                <div class="boot-progress-bar"></div>
+            </div>
+            <div class="boot-status" id="boot-status-text">Iniciando sistema...</div>
+        </div>
+
+        <div class="boot-dots">
+            <span></span><span></span><span></span>
+        </div>
+    </div>
+</div>
+
+<!-- ===== WELCOME SCREEN ===== -->
+<div id="welcome-screen" class="welcome-overlay" style="display:none;">
+    <div class="welcome-card">
+
+        <!-- HERO -->
+        <div class="welcome-hero">
+            <div class="welcome-logo-ring">🏭</div>
+            <h1>Gestão de Chapas</h1>
+            <p class="welcome-subtitle">Facchini S/A</p>
+            <div class="welcome-tagline">
+                <span class="welcome-tagline-dot"></span> Sistema ativo
+            </div>
+        </div>
+
+        <!-- DIVISOR -->
+        <div class="welcome-divider"></div>
+
+        <!-- BOTÕES -->
+        <div class="welcome-body">
+            <button class="welcome-btn btn-solicitar" onclick="acessoSolicitante()">
+                <div class="welcome-btn-icon">
+                    <i class="fas fa-clipboard-list"></i>
+                </div>
+                <div class="welcome-btn-text">
+                    <strong>Solicitar Criação de Chapa</strong>
+                    <small>Registre uma nova solicitação de código</small>
+                </div>
+                <i class="fas fa-arrow-right welcome-btn-arrow"></i>
+            </button>
+
+            <button class="welcome-btn btn-gerencia" onclick="mostrarLogin()">
+                <div class="welcome-btn-icon">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div class="welcome-btn-text">
+                    <strong>Acesso Gerência</strong>
+                    <small>Área restrita — login obrigatório</small>
+                </div>
+                <i class="fas fa-arrow-right welcome-btn-arrow"></i>
+            </button>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="welcome-footer">
+            FACCHINI S/A &nbsp;·&nbsp; SISTEMA INTERNO
+        </div>
+
+    </div>
+</div>
+
+<!-- MODAL LOGIN -->
+<div id="login-modal" class="modal-overlay">
+    <div class="modal-container modal-sm">
+
+        <div class="login-hero">
+            <div class="login-hero-icon">
+                <i class="fas fa-lock"></i>
+            </div>
+            <h3>Acesso Restrito</h3>
+            <p>Área exclusiva para gerência e administradores</p>
+        </div>
+
+        <div class="login-body">
+            <form id="meu-form-login">
+
+                <div class="form-group">
+                    <label class="login-label" for="login-email">
+                        <i class="fas fa-envelope"></i> E-mail corporativo
+                    </label>
+                    <input type="email" id="login-email"
+                        placeholder="seu@facchini.com.br" required>
+                </div>
+
+                <div class="form-group" style="margin-bottom:8px;">
+                    <label class="login-label" for="login-password">
+                        <i class="fas fa-key"></i> Senha
+                    </label>
+                    <input type="password" id="login-password"
+                        placeholder="••••••••" required>
+                </div>
+
+                <p id="login-error"></p>
+
+                <div style="display:flex; gap:10px;">
+                    <button type="button" class="btn btn-secondary"
+                        onclick="fecharLogin()" style="flex:1;">
+                        <i class="fas fa-arrow-left"></i> Voltar
+                    </button>
+                    <button type="submit" class="btn btn-primary" style="flex:2;">
+                        <i class="fas fa-sign-in-alt"></i> Entrar
+                    </button>
+                </div>
+
+            </form>
+        </div>
+
+        <div class="login-footer">
+            Acesso monitorado · Facchini S/A
+        </div>
+
+    </div>
+</div>
+
+<!-- MODAL MOTIVO (redesign unificado) -->
+<div id="modalMotivo" class="modal-overlay">
+  <div class="modal-neo" style="max-width:480px">
+
+    <!-- Stripe de cor dinâmica (verde ou vermelho via JS) -->
+    <div id="motivoStripe" class="modal-neo-stripe" style="background: linear-gradient(135deg, #16a34a, #15803d)"></div>
+
+    <!-- Cabeçalho -->
+    <div class="modal-neo-head">
+      <div id="motivoIconWrap" class="modal-neo-icon" style="background:rgba(22,163,74,0.1); color:#16a34a">
+        <i id="motivoIcone" class="fas fa-circle-check"></i>
+      </div>
+      <div style="flex:1">
+        <div class="modal-neo-title" id="tituloMotivo">Motivo da Aprovação</div>
+        <div class="modal-neo-sub" id="motivoSubtitulo">Decisão registrada pelo gerente</div>
+      </div>
+      <button class="modal-neo-close" onclick="fecharMotivo()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <!-- Corpo: texto do motivo -->
+    <div class="modal-neo-body" style="padding: 20px 24px;">
+      <div style="
+        background: #f8fafc;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 16px 18px;
+        font-size: 0.88rem;
+        color: #334155;
+        line-height: 1.65;
+        min-height: 60px;
+        display: flex;
+        align-items: center;
+      ">
+        <i class="fas fa-comment-lines" style="color:#94a3b8; margin-right:10px; font-size:1rem; flex-shrink:0"></i>
+        <span id="conteudoMotivo" style="flex:1">Nenhum detalhe informado.</span>
+      </div>
+
+      <!-- Área de anexos (oculta por padrão) -->
+      <div id="area-anexo" style="display:none; margin-top:14px">
+        <div style="
+          font-size: 0.7rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          color: #94a3b8;
+          margin-bottom: 8px;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+        ">
+          <i class="fas fa-paperclip"></i> Arquivo Anexado
+        </div>
+        <div id="link-anexo-container"></div>
+      </div>
+    </div>
+
+    <!-- Rodapé -->
+    <div class="modal-neo-footer">
+      <button class="modal-neo-btn modal-neo-btn-ghost" onclick="fecharMotivo()">
+        <i class="fas fa-times"></i> Fechar
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL REJEIÇÃO (REDESIGN) -->
+<div id="modalRejeicao" class="modal-overlay">
+  <div class="modal-neo" style="max-width:480px;">
+    <div class="modal-neo-stripe" style="background:linear-gradient(135deg,#dc2626,#b91c1c);"></div>
+    <div class="modal-neo-head">
+      <div class="modal-neo-icon" style="background:rgba(220,38,38,0.1);color:#dc2626;">
+        <i class="fas fa-ban"></i>
+      </div>
+      <div style="flex:1;">
+        <div class="modal-neo-title">Reprovar Solicitação</div>
+        <div class="modal-neo-sub">Informe o motivo para o solicitante</div>
+      </div>
+      <button class="modal-neo-close" onclick="fecharModalRejeicao()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="modal-neo-alert" style="border-color:rgba(220,38,38,0.2);background:rgba(220,38,38,0.05);">
+      <i class="fas fa-circle-exclamation" style="color:#dc2626;flex-shrink:0;margin-top:2px;"></i>
+      <div>
+        <div style="font-size:0.8rem;font-weight:700;color:#dc2626;margin-bottom:2px;">Ação irreversível</div>
+        <div style="font-size:0.75rem;color:#64748b;line-height:1.5;">A solicitação será marcada como <strong>reprovada</strong> e um e-mail será enviado automaticamente ao solicitante com o motivo informado.</div>
+      </div>
+    </div>
+    <div class="modal-neo-body">
+      <label class="modal-neo-label">
+        <i class="fas fa-comment-dots" style="color:#dc2626;margin-right:6px;"></i>
+        Motivo da Reprovação <span style="color:#dc2626;">*</span>
+        <span style="font-size:0.7rem;color:#94a3b8;font-weight:500;margin-left:4px;">(mín. 10 caracteres)</span>
+      </label>
+      <textarea id="motivoRejeicao" class="modal-neo-textarea"
+        placeholder="Explique por que a solicitação foi reprovada..."
+        rows="4"
+        oninput="atualizarContadorRejeicao(this)"></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+        <span id="rejeicao-counter" style="font-size:0.72rem;color:#94a3b8;">0 caracteres</span>
+        <span id="rejeicao-min-hint" style="font-size:0.72rem;color:#dc2626;display:none;">⚠ Mínimo 10 caracteres</span>
+      </div>
+    </div>
+    <div class="modal-neo-footer">
+      <button class="modal-neo-btn modal-neo-btn-ghost" onclick="fecharModalRejeicao()">
+        <i class="fas fa-arrow-left"></i> Cancelar
+      </button>
+      <button class="modal-neo-btn modal-neo-btn-danger" onclick="confirmarRejeicao()">
+        <i class="fas fa-ban"></i> Confirmar Reprovação
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL APROVAÇÃO (REDESIGN) -->
+<div id="modalAprovacao" class="modal-overlay">
+  <div class="modal-neo" style="max-width:480px;">
+    <div class="modal-neo-stripe" style="background:linear-gradient(135deg,#16a34a,#15803d);"></div>
+    <div class="modal-neo-head">
+      <div class="modal-neo-icon" style="background:rgba(22,163,74,0.1);color:#16a34a;">
+        <i class="fas fa-circle-check"></i>
+      </div>
+      <div style="flex:1;">
+        <div class="modal-neo-title">Aprovar Solicitação</div>
+        <div class="modal-neo-sub">Confirme a decisão de aprovação</div>
+      </div>
+      <button class="modal-neo-close" onclick="fecharModalAprovacao()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="modal-neo-alert" style="border-color:rgba(22,163,74,0.2);background:rgba(22,163,74,0.05);">
+      <i class="fas fa-paper-plane" style="color:#16a34a;flex-shrink:0;margin-top:2px;"></i>
+      <div>
+        <div style="font-size:0.8rem;font-weight:700;color:#16a34a;margin-bottom:2px;">E-mail de aprovação será disparado</div>
+        <div style="font-size:0.75rem;color:#64748b;line-height:1.5;">O solicitante será notificado por e-mail com a decisão. O campo de observação é <strong>opcional</strong>.</div>
+      </div>
+    </div>
+    <div class="modal-neo-body">
+      <label class="modal-neo-label">
+        <i class="fas fa-comment-lines" style="color:#16a34a;margin-right:6px;"></i>
+        Observação de Aprovação
+        <span style="font-size:0.7rem;color:#94a3b8;font-weight:500;margin-left:4px;">(opcional)</span>
+      </label>
+      <textarea id="motivoAprovacao" class="modal-neo-textarea"
+        placeholder="Adicione uma observação (opcional)..."
+        rows="4"></textarea>
+    </div>
+    <div class="modal-neo-footer">
+      <button class="modal-neo-btn modal-neo-btn-ghost" onclick="fecharModalAprovacao()">
+        <i class="fas fa-arrow-left"></i> Cancelar
+      </button>
+      <button class="modal-neo-btn modal-neo-btn-success" onclick="confirmarAprovacao()">
+        <i class="fas fa-circle-check"></i> Confirmar Aprovação
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CÓDIGO NOVO (REDESIGN) -->
+<div id="modalCodigoNovo" class="modal-overlay">
+  <div class="modal-neo" style="max-width:460px;">
+    <div class="modal-neo-stripe" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);"></div>
+    <div class="modal-neo-head">
+      <div class="modal-neo-icon" style="background:rgba(37,99,235,0.1);color:#2563eb;">
+        <i class="fas fa-barcode"></i>
+      </div>
+      <div style="flex:1;">
+        <div class="modal-neo-title">Cadastrar Código Novo</div>
+        <div class="modal-neo-sub">O solicitante será notificado por e-mail</div>
+      </div>
+      <button class="modal-neo-close" onclick="fecharModalCodigoNovo()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <input type="hidden" id="hdnSolicitacaoIdCodigo">
+    <input type="hidden" id="hdnSolicitacaoEmailCodigo">
+    <div class="modal-neo-alert" style="border-color:rgba(37,99,235,0.2);background:rgba(37,99,235,0.05);">
+      <i class="fas fa-envelope" style="color:#2563eb;flex-shrink:0;margin-top:2px;"></i>
+      <div>
+        <div style="font-size:0.8rem;font-weight:700;color:#2563eb;margin-bottom:2px;">E-mail de notificação será enviado</div>
+        <div style="font-size:0.75rem;color:#64748b;line-height:1.5;">O código será salvo na solicitação, inserido no cadastro de chapas e o solicitante receberá o código por e-mail.</div>
+      </div>
+    </div>
+    <div class="modal-neo-body">
+      <label class="modal-neo-label">
+        <i class="fas fa-tag" style="color:#2563eb;margin-right:6px;"></i>
+        Código do Item <span style="color:#dc2626;">*</span>
+      </label>
+      <input type="text" id="inputCodigoNovo"
+        class="modal-neo-input"
+        placeholder="Ex: 123.456.789"
+        autocomplete="off"
+        oninput="atualizarPreviewCodigo(this)"
+        style="font-size:1.15rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">
+      <div id="codigo-preview" style="display:none;margin-top:12px;padding:10px 14px;background:#f0f9ff;border:1.5px solid #bfdbfe;border-radius:10px;align-items:center;gap:10px;">
+        <i class="fas fa-barcode" style="color:#2563eb;font-size:1.1rem;"></i>
+        <div>
+          <div style="font-size:0.65rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:2px;">Código que será salvo</div>
+          <div id="codigo-preview-texto" style="font-size:1.05rem;font-weight:800;color:#1e40af;letter-spacing:0.06em;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-neo-footer">
+      <button class="modal-neo-btn modal-neo-btn-ghost" onclick="fecharModalCodigoNovo()">
+        <i class="fas fa-arrow-left"></i> Cancelar
+      </button>
+      <button class="modal-neo-btn modal-neo-btn-primary" onclick="pedirConfirmacaoCodigo()">
+        <i class="fas fa-paper-plane"></i> Salvar e Enviar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIRMAÇÃO DE ENVIO (NOVO) -->
+<div id="modalConfirmarCodigo" class="modal-overlay">
+  <div class="modal-neo" style="max-width:420px;">
+    <div class="modal-neo-stripe" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);"></div>
+    <div class="modal-neo-head">
+      <div class="modal-neo-icon" style="background:rgba(37,99,235,0.1);color:#2563eb;">
+        <i class="fas fa-paper-plane"></i>
+      </div>
+      <div style="flex:1;">
+        <div class="modal-neo-title">Confirmar Envio</div>
+        <div class="modal-neo-sub">Revise antes de confirmar</div>
+      </div>
+    </div>
+    <div style="padding:0 24px 20px;">
+      <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:12px;padding:16px 18px;">
+        <div style="font-size:0.7rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px;">Resumo da operação</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:0.78rem;color:#64748b;"><i class="fas fa-tag" style="margin-right:6px;color:#2563eb;"></i>Código</span>
+            <strong id="confirm-codigo-texto" style="font-size:0.9rem;color:#1e293b;letter-spacing:0.05em;"></strong>
+          </div>
+          <div style="height:1px;background:#f1f5f9;"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:0.78rem;color:#64748b;"><i class="fas fa-envelope" style="margin-right:6px;color:#2563eb;"></i>Destino do e-mail</span>
+            <span id="confirm-email-texto" style="font-size:0.78rem;color:#1e293b;font-weight:600;"></span>
+          </div>
+          <div style="height:1px;background:#f1f5f9;"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:0.78rem;color:#64748b;"><i class="fas fa-database" style="margin-right:6px;color:#2563eb;"></i>Inserir no cadastro</span>
+            <span style="font-size:0.78rem;color:#16a34a;font-weight:700;"><i class="fas fa-check"></i> Sim (Chapas)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-neo-footer">
+      <button class="modal-neo-btn modal-neo-btn-ghost" onclick="fecharModalConfirmarCodigo()">
+        <i class="fas fa-arrow-left"></i> Voltar
+      </button>
+      <button class="modal-neo-btn modal-neo-btn-primary" onclick="salvarCodigoNovo()">
+        <i class="fas fa-paper-plane"></i> Confirmar e Enviar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR CHAPA -->
+<div id="modalEditarChapa" class="modal-overlay">
+    <div class="modal-container modal-lg">
+
+        <div class="modal-header">
+            <div class="modal-header-icon">
+                <i class="fas fa-edit"></i>
+            </div>
+            <div class="modal-title-group">
+                <div class="modal-title">Editar Chapa</div>
+                <div class="modal-subtitle">Altere os dados do registro</div>
+            </div>
+            <button class="modal-close-btn" onclick="fecharModalEditarChapa()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <input type="hidden" id="hdnEditarChapaId">
+            <div class="modal-form">
+
+                <div class="modal-field">
+                    <label>Código</label>
+                    <input type="text" id="editarChapaCodigo" placeholder="Ex: CH-001">
+                </div>
+
+                <div class="modal-field">
+                    <label>Material</label>
+                    <select id="editarChapaMaterial">
+                        <option value="" disabled>Selecione o material...</option>
+                        <option>A572 GR50</option>
+                        <option>Alumínio</option>
+                        <option>Alumínio Xadrez</option>
+                        <option>Alumínio Branco</option>
+                        <option>Domex/Docol</option>
+                        <option>Galvanizado</option>
+                        <option>Hardox/Ravur</option>
+                        <option>Inox 430</option>
+                        <option>Inox 410D</option>
+                        <option>Inox 410M</option>
+                        <option>Inox Aisi 304</option>
+                        <option>Inox Endur 300</option>
+                        <option>LN 28</option>
+                        <option>LNE 380</option>
+                        <option>LNE 600</option>
+                        <option>LNE 700</option>
+                        <option>RER 250</option>
+                        <option>SAC 300</option>
+                        <option>SAE 1006 BFF</option>
+                        <option>SAE 1008 BFF</option>
+                        <option>SAE 1010 BFF</option>
+                        <option>SAE 1010/20</option>
+                        <option>TUB 260</option>
+                        <option>Aço Xadrez</option>
+                        <option>Pré-pintada</option>
+                    </select>
+                </div>
+
+                <div class="modal-form-row">
+                    <div class="modal-field">
+                        <label>Bitola (mm)</label>
+                        <input type="number" id="editarChapaBitola" step="0.1" placeholder="Ex: 1.5">
+                    </div>
+                    <div class="modal-field">
+                        <label>Largura (mm)</label>
+                        <input type="number" id="editarChapaLargura" placeholder="Ex: 1000">
+                    </div>
+                </div>
+
+                <div class="modal-field">
+                    <label>Comprimento (mm)</label>
+                    <input type="number" id="editarChapaComprimento" placeholder="Ex: 2000">
+                </div>
+
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="modal-btn modal-btn-secondary" onclick="fecharModalEditarChapa()">
+                Cancelar
+            </button>
+            <button class="modal-btn modal-btn-primary" onclick="salvarEdicaoChapa()">
+                <i class="fas fa-save"></i> Salvar Alterações
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<!-- MODAL EDITAR BOBINA -->
+<div id="modalEditarBobina" class="modal-overlay">
+    <div class="modal-container modal-lg">
+
+        <div class="modal-header">
+            <div class="modal-header-icon">
+                <i class="fas fa-circle-notch"></i>
+            </div>
+            <div class="modal-title-group">
+                <div class="modal-title">Editar Bobina</div>
+                <div class="modal-subtitle">Altere os dados do registro</div>
+            </div>
+            <button class="modal-close-btn" onclick="fecharModalEditarBobina()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <input type="hidden" id="hdnEditarBobinaId">
+            <div class="modal-form">
+
+                <div class="modal-field">
+                    <label>Código</label>
+                    <input type="text" id="editarBobinaCodigo" placeholder="Ex: BOB-001">
+                </div>
+
+                <div class="modal-field">
+                    <label>Material</label>
+                    <select id="editarBobinaMaterial">
+                        <option value="" disabled>Selecione o material...</option>
+                        <option>A572 GR50</option>
+                        <option>Alumínio</option>
+                        <option>Alumínio Xadrez</option>
+                        <option>Alumínio Branco</option>
+                        <option>Domex/Docol</option>
+                        <option>Galvanizado</option>
+                        <option>Hardox/Ravur</option>
+                        <option>Inox 430</option>
+                        <option>Inox 410D</option>
+                        <option>Inox 410M</option>
+                        <option>Inox Aisi 304</option>
+                        <option>Inox Endur 300</option>
+                        <option>LN 28</option>
+                        <option>LNE 380</option>
+                        <option>LNE 600</option>
+                        <option>LNE 700</option>
+                        <option>RER 250</option>
+                        <option>SAC 300</option>
+                        <option>SAE 1006 BFF</option>
+                        <option>SAE 1008 BFF</option>
+                        <option>SAE 1010 BFF</option>
+                        <option>SAE 1010/20</option>
+                        <option>TUB 260</option>
+                        <option>Aço Xadrez</option>
+                        <option>Pré-pintada</option>
+                    </select>
+                </div>
+
+                <div class="modal-form-row">
+                    <div class="modal-field">
+                        <label>Bitola (mm)</label>
+                        <input type="number" id="editarBobinaBitola" step="0.1" placeholder="Ex: 1.5">
+                    </div>
+                    <div class="modal-field">
+                        <label>Largura (mm)</label>
+                        <input type="number" id="editarBobinaLargura" placeholder="Ex: 1000">
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="modal-btn modal-btn-secondary" onclick="fecharModalEditarBobina()">
+                Cancelar
+            </button>
+            <button class="modal-btn modal-btn-primary" onclick="salvarEdicaoBobina()">
+                <i class="fas fa-save"></i> Salvar Alterações
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<!-- MODAL CONFIRMAR EXCLUSÃO -->
+<div id="modalConfirmarExclusao" class="modal-overlay">
+    <div class="modal-container modal-sm">
+
+        <div class="modal-header">
+            <div class="modal-header-icon" style="background:#fff0f0; color:#c0392b;">
+                <i class="fas fa-trash-alt"></i>
+            </div>
+            <div class="modal-title-group">
+                <div class="modal-title">Confirmar Exclusão</div>
+            </div>
+            <button class="modal-close-btn" onclick="fecharModalExclusao()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="modal-confirm-body">
+            <div class="modal-confirm-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="modal-confirm-title">Excluir este item?</div>
+            <div class="modal-confirm-desc">
+                Esta ação não pode ser desfeita. O item será removido permanentemente.
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="modal-btn modal-btn-secondary" onclick="fecharModalExclusao()">
+                Cancelar
+            </button>
+            <button class="modal-btn modal-btn-danger" id="btnConfirmarExclusao">
+                <i class="fas fa-trash-alt"></i> Excluir
+            </button>
+        </div>
+
+    </div>
+</div>
+
+    <div class="container">
+    <header>
+
+        <!-- BRAND -->
+        <div style="display:flex; align-items:center; gap:14px;">
+
+            <!-- Ícone logo -->
+            <div style="width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg,#e60000,#b30000); display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 0 20px rgba(230,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.15);">
+                <i class="fas fa-industry" style="color:white; font-size:1rem; filter:drop-shadow(0 1px 2px rgba(0,0,0,0.3));"></i>
+            </div>
+
+            <!-- Textos -->
+            <div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span style="font-size:0.98rem; font-weight:800; color:#ffffff; letter-spacing:-0.3px;">Facchini</span>
+                    <span style="width:1px; height:14px; background:rgba(255,255,255,0.15); display:inline-block;"></span>
+                    <span style="font-size:0.85rem; font-weight:500; color:rgba(255,255,255,0.45);">Gestão de Chapas e Bobinas</span>
+                </div>
+                <p style="margin:3px 0 0; font-size:0.72rem; color:rgba(255,255,255,0.28); font-weight:500; letter-spacing:0.03em;">
+                    Sistema de Análise de Solicitações
+                </p>
+            </div>
+
+        </div>
+
+        <!-- BOTÃO LOGIN (visível quando não logado) -->
+        <button id="btn-acesso-gerencia" onclick="mostrarLogin()"
+        style="display:flex; align-items:center; gap:7px; padding:7px 14px;
+                background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15);
+                border-radius:10px; font-size:0.82rem; font-weight:600;
+                color:rgba(255,255,255,0.85); cursor:pointer; transition:all 0.2s;
+                white-space:nowrap;"
+        onmouseover="this.style.background='rgba(230,0,0,0.18)';this.style.borderColor='rgba(230,0,0,0.4)';this.style.color='#fff'"
+        onmouseout="this.style.background='rgba(255,255,255,0.08)';this.style.borderColor='rgba(255,255,255,0.15)';this.style.color='rgba(255,255,255,0.85)'">
+        <i class="fas fa-user-shield"></i> Gerência
+        </button>
+
+        <!-- ÁREA DO USUÁRIO -->
+        <div id="area-usuario" style="display:none; align-items:center; gap:10px;">
+
+            <!-- Info do usuário -->
+            <div style="display:flex; align-items:center; gap:9px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.10); border-radius:10px; padding:6px 13px 6px 9px;">
+                <div style="width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,#e60000,#cc0000); display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 0 10px rgba(230,0,0,0.25);">
+                    <i class="fas fa-user" style="color:white; font-size:0.68rem;"></i>
+                </div>
+                <div style="line-height:1.25;">
+                    <span style="font-size:0.62rem; color:rgba(255,255,255,0.32); font-weight:600; display:block; text-transform:uppercase; letter-spacing:0.06em;">Logado como</span>
+                    <span id="nome-usuario-logado" style="font-size:0.8rem; color:rgba(255,255,255,0.82); font-weight:600; display:block; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+                </div>
+            </div>
+
+            <!-- Botão Sair -->
+            <button onclick="fazerLogout()" id="btn-logout"
+                style="display:flex; align-items:center; gap:6px; padding:7px 14px; background:rgba(230,0,0,0.12); border:1px solid rgba(230,0,0,0.25); border-radius:10px; font-size:0.82rem; font-weight:600; color:rgba(255,100,100,0.90); cursor:pointer; transition:all 0.2s; white-space:nowrap;"
+                onmouseover="this.style.background='#e60000'; this.style.color='white'; this.style.borderColor='#e60000'; this.style.boxShadow='0 4px 14px rgba(230,0,0,0.35)';"
+                onmouseout="this.style.background='rgba(230,0,0,0.12)'; this.style.color='rgba(255,100,100,0.90)'; this.style.borderColor='rgba(230,0,0,0.25)'; this.style.boxShadow='none';"
+            >
+                <i class="fas fa-sign-out-alt"></i> Sair
+            </button>
+
+        </div>
+    </header>
+
+    <!-- TABS -->
+    <div class="main-tabs">
+        <button class="main-tab-btn" onclick="abrirAbaMain('aba-solicitacao', this)">
+            <i class="fas fa-search"></i> Nova Solicitação
+        </button>
+        <button class="main-tab-btn" onclick="abrirAbaMain('aba-minhas-solicitacoes', this)">
+            <i class="fas fa-file-lines"></i> Minhas Solicitações
+        </button>
+        <button class="main-tab-btn" onclick="abrirAbaMain('aba-informacoes', this)">
+            <i class="fas fa-chart-pie"></i> Consulta
+        </button>
+        <button class="main-tab-btn admin-only" onclick="abrirAbaMain('aba-historico', this)">
+            <i class="fas fa-history"></i> Pendências
+        </button>
+        <button class="main-tab-btn admin-only" onclick="abrirAbaMain('aba-cadastros', this)">
+            <i class="fas fa-edit"></i> Cadastros
+        </button>
+        <button class="main-tab-btn" onclick="abrirAbaMain('aba-ocorrencias', this)">
+            <i class="fas fa-chart-line"></i> Ocorrências
+        </button>
+        <button class="main-tab-btn" onclick="abrirAbaMain('aba-consumo', this)">
+            <i class="fas fa-fire"></i> Consumo
+        </button>
+    </div>
+
+<div class="main-content">
+
+    <!-- ABA OCORRÊNCIAS -->
+    <div id="aba-ocorrencias" class="main-tab-content">
+
+        <!-- HEADER DO PAINEL -->
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
+            <div>
+                <h2 style="margin:0; font-size:1.4rem; font-weight:800; color:#0f172a; letter-spacing:-0.5px;">Painel de Indicadores</h2>
+                <p style="margin:4px 0 0; color:#94a3b8; font-size:0.85rem;">Visão executiva das solicitações</p>
+            </div>
+        </div>
+
+        <!-- KPI CARDS -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:16px; margin-bottom:24px;">
+
+            <div class="kpi-dash-card" style="--kpi-top: #475569; --kpi-glow: rgba(71,85,105,0.12)">
+                <div class="kpi-dash-icon" style="background: rgba(71,85,105,0.10); color: #475569">
+                    <i class="fas fa-layer-group"></i>
+                </div>
+                <div class="kpi-dash-info">
+                    <span class="kpi-dash-label">TOTAL</span>
+                    <span id="kpi-total" class="kpi-dash-value">0</span>
+                    <span class="kpi-dash-sub">solicitações</span>
+                </div>
+                <div class="kpi-dash-topbar" style="background: #475569"></div>
+            </div>
+
+            <div class="kpi-dash-card" style="--kpi-top:#22c55e; --kpi-glow:rgba(34,197,94,0.12);">
+                <div class="kpi-dash-icon" style="background:rgba(34,197,94,0.1); color:#16a34a;">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="kpi-dash-info">
+                    <span class="kpi-dash-label">APROVADAS</span>
+                    <span id="kpi-aprovadas" class="kpi-dash-value" style="color:#16a34a;">0</span>
+                    <span class="kpi-dash-sub">decisões positivas</span>
+                </div>
+                <div class="kpi-dash-topbar" style="background:#22c55e;"></div>
+            </div>
+
+            <div class="kpi-dash-card" style="--kpi-top:#ef4444; --kpi-glow:rgba(239,68,68,0.12);">
+                <div class="kpi-dash-icon" style="background:rgba(239,68,68,0.1); color:#dc2626;">
+                    <i class="fas fa-times-circle"></i>
+                </div>
+                <div class="kpi-dash-info">
+                    <span class="kpi-dash-label">REPROVADAS</span>
+                    <span id="kpi-reprovadas" class="kpi-dash-value" style="color:#dc2626;">0</span>
+                    <span class="kpi-dash-sub">decisões negativas</span>
+                </div>
+                <div class="kpi-dash-topbar" style="background:#ef4444;"></div>
+            </div>
+
+            <div class="kpi-dash-card" style="--kpi-top:#3b82f6; --kpi-glow:rgba(59,130,246,0.12);">
+                <div class="kpi-dash-icon" style="background:rgba(59,130,246,0.1); color:#2563eb;">
+                    <i class="fas fa-recycle"></i>
+                </div>
+                <div class="kpi-dash-info">
+                    <span class="kpi-dash-label">EFICIÊNCIA</span>
+                    <span id="kpi-eficiencia" class="kpi-dash-value" style="color:#2563eb;">0%</span>
+                    <span class="kpi-dash-sub">reuso de material</span>
+                </div>
+                <div class="kpi-dash-topbar" style="background:#3b82f6;"></div>
+            </div>
+
+            <div class="kpi-dash-card" style="--kpi-top:#f59e0b; --kpi-glow:rgba(245,158,11,0.12);">
+                <div class="kpi-dash-icon" style="background:rgba(245,158,11,0.1); color:#d97706;">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+                <div class="kpi-dash-info">
+                    <span class="kpi-dash-label">AGUARD. COMPRA</span>
+                    <span id="kpi-comprar" class="kpi-dash-value" style="color:#d97706;">0</span>
+                    <span class="kpi-dash-sub">pedidos pendentes</span>
+                </div>
+                <div class="kpi-dash-topbar" style="background:#f59e0b;"></div>
+            </div>
+
+        </div>
+
+        <!-- GRÁFICO VOLUME -->
+        <div class="graf-card" style="margin-bottom:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom:20px;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <div style="width:36px;height:36px;border-radius:10px;background:rgba(230,0,0,0.1);display:flex;align-items:center;justify-content:center;color:#e60000;font-size:0.95rem;">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div>
+                        <h4 style="margin:0;font-size:1rem;font-weight:700;color:#0f172a;">Volume de Pedidos</h4>
+                        <p style="margin:0;font-size:0.75rem;color:#94a3b8;">Evolução temporal das solicitações</p>
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <div class="filtro-grupo">
+                        <label for="filtroAnoVolume" class="filtro-label">Ano</label>
+                        <select id="filtroAnoVolume"
+                            onchange="resetUltimos30(); renderizarGraficos(null, this.value, document.getElementById('filtroMesVolume').value)"
+                            class="filtro-select">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="filtro-grupo">
+                        <label for="filtroMesVolume" class="filtro-label">Mês</label>
+                        <select id="filtroMesVolume"
+                            onchange="resetUltimos30(); renderizarGraficos(null, document.getElementById('filtroAnoVolume').value, this.value)"
+                            class="filtro-select">
+                            <option value="">Todos</option>
+                            <option value="01">Janeiro</option>
+                            <option value="02">Fevereiro</option>
+                            <option value="03">Março</option>
+                            <option value="04">Abril</option>
+                            <option value="05">Maio</option>
+                            <option value="06">Junho</option>
+                            <option value="07">Julho</option>
+                            <option value="08">Agosto</option>
+                            <option value="09">Setembro</option>
+                            <option value="10">Outubro</option>
+                            <option value="11">Novembro</option>
+                            <option value="12">Dezembro</option>
+                        </select>
+                    </div>
+                    <button id="btn-ultimos30" onclick="toggleUltimos30()" class="btn-periodo">
+                        <i class="fas fa-calendar-alt"></i> Últimos 30 dias
+                    </button>
+                </div>
+            </div>
+            <div style="height:300px; position:relative;">
+                <canvas id="graficoSolicitacoes"></canvas>
+            </div>
+        </div>
+
+        <!-- GRÁFICOS DONUT + BARRAS -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+
+            <!-- DECISÃO DE ATENDIMENTO -->
+<div class="graf-card">
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+        <div style="width:36px;height:36px;border-radius:10px;background:rgba(230,0,0,0.1);display:flex;align-items:center;justify-content:center;color:#e60000;font-size:0.95rem;">
+            <i class="fas fa-chart-pie"></i>
+        </div>
+        <div style="flex:1;">
+            <h4 style="margin:0;font-size:1rem;font-weight:700;color:#0f172a;">Decisão de Atendimento</h4>
+            <p style="margin:0;font-size:0.75rem;color:#94a3b8;">Distribuição proporcional por tipo de resolução</p>
+        </div>
+        <div class="decisao-info-wrap">
+            <button class="decisao-info-btn" aria-label="Entender os tipos de decisão">?</button>
+            <div class="decisao-info-tooltip">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.08);">
+                    <div style="width:28px;height:28px;border-radius:8px;background:rgba(37,99,235,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="fas fa-circle-info" style="color:#6baeff;font-size:0.75rem;"></i>
+                    </div>
+                    <span style="font-weight:700;color:#f1f5f9;font-size:0.82rem;letter-spacing:0.01em;">Tipos de Decisão</span>
+                </div>
+                <div style="display:flex;gap:10px;margin-bottom:12px;align-items:flex-start;">
+                    <div style="width:28px;height:28px;border-radius:7px;background:rgba(46,204,113,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">
+                        <i class="fas fa-check" style="color:#2ecc71;font-size:0.65rem;"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight:700;color:#2ecc71;font-size:0.78rem;margin-bottom:2px;">Código Existente</div>
+                        <div style="color:#94a3b8;font-size:0.74rem;line-height:1.5;">Chapa já cadastrada no estoque. Nenhuma ação adicional necessária.</div>
+                    </div>
+                </div>
+                <div style="display:flex;gap:10px;margin-bottom:12px;align-items:flex-start;">
+                    <div style="width:28px;height:28px;border-radius:7px;background:rgba(241,196,15,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">
+                        <i class="fas fa-industry" style="color:#f1c40f;font-size:0.65rem;"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight:700;color:#f1c40f;font-size:0.78rem;margin-bottom:2px;">Fabricar</div>
+                        <div style="color:#94a3b8;font-size:0.74rem;line-height:1.5;">Bobina compatível em estoque. A chapa será cortada e produzida internamente.</div>
+                    </div>
+                </div>
+                <div style="display:flex;gap:10px;align-items:flex-start;">
+                    <div style="width:28px;height:28px;border-radius:7px;background:rgba(231,76,60,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">
+                        <i class="fas fa-cart-shopping" style="color:#e74c3c;font-size:0.65rem;"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight:700;color:#e74c3c;font-size:0.78rem;margin-bottom:2px;">Comprar</div>
+                        <div style="color:#94a3b8;font-size:0.74rem;line-height:1.5;">Nenhum material em estoque. Solicitação de compra ao fornecedor necessária.</div>
+                    </div>
+                </div>
+                <div class="decisao-info-arrow"></div>
+            </div>
+        </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:20px;">
+        <div style="width:180px; height:180px; flex-shrink:0;">
+            <canvas id="graficoDonutDecisao"></canvas>
+        </div>
+        <div style="flex:1; display:flex; flex-direction:column; gap:10px;" id="legendaDecisao"></div>
+    </div>
+    <div style="margin-top:16px;">
+        <div style="font-size:0.7rem; color:#94a3b8; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.05em;">Proporção total</div>
+        <div style="display:flex; height:8px; border-radius:99px; overflow:hidden; gap:2px;" id="barraProorcaoDecisao"></div>
+    </div>
+</div>
+
+            <!-- STATUS DE APROVAÇÃO -->
+            <div class="graf-card">
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+                    <div style="width:36px;height:36px;border-radius:10px;background:rgba(230,0,0,0.1);display:flex;align-items:center;justify-content:center;color:#e60000;font-size:0.95rem;">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <div>
+                        <h4 style="margin:0;font-size:1rem;font-weight:700;color:#0f172a;">Status de Aprovação</h4>
+                        <p style="margin:0;font-size:0.75rem;color:#94a3b8;">Panorama das decisões registradas</p>
+                    </div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:16px; margin-top:8px;" id="barrasStatus"></div>
+                <div style="display:flex; justify-content:space-between; margin-top:20px; padding-top:14px; border-top:1px solid #f1f5f9;" id="resumoStatus"></div>
+            </div>
+
+        </div><!-- fecha grid donut+barras -->
+
+    <!-- espaçador final -->
+    <div style="height: 24px;"></div>       
+
+    </div><!-- ✅ fecha #aba-ocorrencias -->
+
+    <!-- ✅ ABA CONSUMO — filha direta de .main-content -->
+    <div id="aba-consumo" class="main-tab-content">
+
+        <!-- HEADER -->
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:24px;">
+            <div>
+                <h2 style="margin:0; font-size:1.4rem; font-weight:800; color:#0f172a; letter-spacing:-0.5px;">Consumo de Chapas</h2>
+                <p style="margin:4px 0 0; color:#94a3b8; font-size:0.85rem;">Mapa de calor por fábrica · Planejamento PCP</p>
+            </div>
+            <button id="btn-upload-consumo" onclick="abrirUploadConsumo()" class="btn-small" style="display:none">
+                <i class="fas fa-file-upload"></i> Importar Planilha
+            </button>
+        </div>
+
+        <!-- KPIs CONSUMO -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin-bottom:24px;">
+            <div class="kpi-dash-card" style="--kpi-top:#2ecc71; --kpi-glow:rgba(46,204,113,0.12);">
+                <div class="kpi-dash-icon" style="background:rgba(46,204,113,0.1);color:#27ae60;"><i class="fas fa-star"></i></div>
+                <div class="kpi-dash-info">
+                    <span class="kpi-dash-label">CHAPA LÍDER</span>
+                    <span id="kpi-consumo-top" class="kpi-dash-value">—</span>
+                    <span class="kpi-dash-sub">mais consumida</span>
+                </div>
+                <div class="kpi-dash-topbar" style="background:#2ecc71"></div>
+            </div>
+            <div class="kpi-dash-card" style="--kpi-top:#e60000; --kpi-glow:rgba(230,0,0,0.12);">
+                <div class="kpi-dash-icon" style="background:rgba(230,0,0,0.1);color:#e60000;"><i class="fas fa-layer-group"></i></div>
+                <div class="kpi-dash-info">
+                    <span class="kpi-dash-label">REGISTROS</span>
+                    <span id="kpi-consumo-total" class="kpi-dash-value">—</span>
+                    <span class="kpi-dash-sub">linhas importadas</span>
+                </div>
+                <div class="kpi-dash-topbar" style="background:#e60000"></div>
+            </div>
+            <div class="kpi-dash-card" style="--kpi-top:#3b82f6; --kpi-glow:rgba(59,130,246,0.12);">
+                <div class="kpi-dash-icon" style="background:rgba(59,130,246,0.1);color:#2563eb;"><i class="fas fa-hashtag"></i></div>
+                <div class="kpi-dash-info">
+                    <span class="kpi-dash-label">CÓDIGOS ATIVOS</span>
+                    <span id="kpi-consumo-codigos" class="kpi-dash-value">—</span>
+                    <span class="kpi-dash-sub">chapas distintas</span>
+                </div>
+                <div class="kpi-dash-topbar" style="background:#3b82f6"></div>
+            </div>
+            <div class="kpi-dash-card" style="--kpi-top:#f59e0b; --kpi-glow:rgba(245,158,11,0.12);">
+                <div class="kpi-dash-icon" style="background:rgba(245,158,11,0.1);color:#d97706;"><i class="fas fa-triangle-exclamation"></i></div>
+                <div class="kpi-dash-info">
+                    <span class="kpi-dash-label">OBSOLETAS</span>
+                    <span id="kpi-consumo-obsoletas" class="kpi-dash-value">—</span>
+                    <span class="kpi-dash-sub">baixo consumo</span>
+                </div>
+                <div class="kpi-dash-topbar" style="background:#f59e0b"></div>
+            </div>
+        </div>
+
+        <!-- FILTROS -->
+<div class="graf-card" style="margin-bottom:20px; padding:16px 20px;">
+    <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end;">
+        <div class="filtro-grupo">
+            <label class="filtro-label">Fábrica</label>
+            <select id="filtro-consumo-fabrica" class="filtro-select" onchange="renderizarConsumo()">
+                <option value="">Todas as fábricas</option>
+                <option value="VOTUPORANGA I">Votuporanga I</option>
+                <option value="VOTUPORANGA II">Votuporanga II</option>
+                <option value="VOTUPORANGA IV">Votuporanga IV</option>
+                <option value="RIO PRETO I">Rio Preto I</option>
+                <option value="RIO PRETO II">Rio Preto II</option>
+                <option value="MIRASSOL I">Mirassol I</option>
+                <option value="MIRASSOL II">Mirassol II</option>
+                <option value="ROSEIRA">Roseira</option>
+                <option value="SIMES FILHO">Simoes Filho</option>
+                <option value="APARECIDA DO TABOADO">Aparecida do Taboado</option>
+            </select>
+        </div>
+        <div class="filtro-grupo">
+            <label class="filtro-label">Ano</label>
+            <select id="filtro-consumo-ano" class="filtro-select" onchange="renderizarConsumo()">
+                <option value="">Todos</option>
+            </select>
+        </div>
+        <div class="filtro-grupo">
+            <label class="filtro-label">Mês</label>
+            <select id="filtro-consumo-mes" class="filtro-select" onchange="renderizarConsumo()">
+                <option value="">Todos</option>
+                <option value="01">Janeiro</option>
+                <option value="02">Fevereiro</option>
+                <option value="03">Março</option>
+                <option value="04">Abril</option>
+                <option value="05">Maio</option>
+                <option value="06">Junho</option>
+                <option value="07">Julho</option>
+                <option value="08">Agosto</option>
+                <option value="09">Setembro</option>
+                <option value="10">Outubro</option>
+                <option value="11">Novembro</option>
+                <option value="12">Dezembro</option>
+            </select>
+        </div>
+        <div class="filtro-grupo">
+            <label class="filtro-label">Top chapas</label>
+            <select id="filtro-consumo-top" class="filtro-select" onchange="renderizarConsumo()">
+                <option value="15" selected>Top 15</option>
+                <option value="25">Top 25</option>
+                <option value="50">Top 50</option>
+                <option value="0">Todas</option>
+            </select>
+        </div>
+        <div class="filtro-grupo">
+            <label class="filtro-label">Métrica</label>
+            <select id="filtro-consumo-metrica" class="filtro-select" onchange="renderizarConsumo()">
+                <option value="quantidade">Quantidade</option>
+                <option value="frequencia">Frequência (nº pedidos)</option>
+            </select>
+        </div>
+
+        <!-- MULTI-SELECT CHAPAS -->
+        <div class="filtro-grupo" style="position:static;">
+            <label class="filtro-label">
+                <i class="fas fa-hashtag" style="margin-right:4px;color:#e60000;"></i>Código da Chapa
+            </label>
+            <div id="ms-trigger" onclick="toggleFiltroChapas(event)"
+                class="ms-trigger-btn">
+                <span id="ms-label">Todas as chapas</span>
+                <i class="fas fa-chevron-down" id="ms-arrow" class="ms-arrow"></i>
+            </div>
+        </div>
+
+        <!-- DROPDOWN FORA DO FLUXO — renderizado no body via JS -->
+        <div id="ms-dropdown" class="ms-dropdown-panel" style="display:none;">
+            <div class="ms-search-wrap">
+                <i class="fas fa-search ms-search-icon"></i>
+                <input id="ms-busca" type="text" placeholder="Buscar código..."
+                    oninput="filtrarListaChapas(this.value)" class="ms-search-input">
+            </div>
+            <div class="ms-acoes">
+                <button onclick="acaoTodasChapas(true)" class="ms-btn-acao ms-btn-todas">
+                    <i class="fas fa-check-double"></i> Selecionar todas
+                </button>
+                <button onclick="acaoTodasChapas(false)" class="ms-btn-acao ms-btn-limpar">
+                    <i class="fas fa-times"></i> Limpar
+                </button>
+            </div>
+            <div id="ms-lista" class="ms-lista"></div>
+            <div class="ms-footer">
+                <span id="ms-contador">0 selecionadas</span>
+                <button onclick="toggleFiltroChapas(event)" class="ms-btn-fechar">Fechar</button>
+            </div>
+        </div>
+
+        <!-- BOTÃO LIMPAR FILTROS -->
+        <button
+            onclick="limparFiltrosConsumo()"
+            style="
+                padding: 7px 14px;
+                background: var(--surface-1);
+                border: 1.5px solid var(--border);
+                border-radius: 7px;
+                font-size: 0.83rem;
+                font-weight: 600;
+                color: var(--text-muted);
+                cursor: pointer;
+                font-family: inherit;
+                box-shadow: var(--shadow-xs);
+                transition: all 0.18s ease;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                white-space: nowrap;
+            "
+            onmouseenter="
+                this.style.background='var(--surface-0)';
+                this.style.borderColor='var(--primary)';
+                this.style.color='var(--primary)';
+                this.style.boxShadow='0 0 0 3px rgba(230,0,0,0.08)';
+            "
+            onmouseleave="
+                this.style.background='var(--surface-1)';
+                this.style.borderColor='var(--border)';
+                this.style.color='var(--text-muted)';
+                this.style.boxShadow='var(--shadow-xs)';
+            ">
+            <i class="fas fa-eraser"></i> Limpar Filtros
+        </button>
+    </div>
+</div>
+
+    <!-- HEATMAP + RANKING + BAIXO CONSUMO -->
+    <div style="display:grid; grid-template-columns:minmax(0,1fr) 280px 300px; gap:20px; align-items:start;">
+
+    <!-- MAPA DE CALOR -->
+    <div class="graf-card" style="display:flex; flex-direction:column; height:700px;">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(230,0,0,0.1);display:flex;align-items:center;justify-content:center;color:#e60000;">
+                <i class="fas fa-fire"></i>
+            </div>
+            <div style="flex:1;">
+                <h4 style="margin:0;font-size:1rem;font-weight:700;color:#0f172a;">Mapa de Calor</h4>
+                <p style="margin:0;font-size:0.75rem;color:#94a3b8;" id="heatmap-subtitle">Chapas × Meses — intensidade por quantidade</p>
+            </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+            <span style="font-size:0.7rem;color:#94a3b8;">Menor</span>
+            <div style="flex:1; height:8px; border-radius:99px; background:linear-gradient(to right, rgba(230,0,0,0.08), rgba(230,0,0,0.25), rgba(230,0,0,0.5), rgba(230,0,0,0.75), #e60000);"></div>
+            <span style="font-size:0.7rem;color:#94a3b8;">Maior</span>
+        </div>
+        <div style="overflow-x:auto; overflow-y:auto; flex:1;">
+            <div id="heatmap-container" style="min-width:400px;">
+                <div style="text-align:center; padding:60px 20px; color:#94a3b8;">
+                    <i class="fas fa-fire" style="font-size:2rem; margin-bottom:12px; display:block; opacity:0.3;"></i>
+                    Nenhum dado carregado. Importe uma planilha para visualizar.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RANKING -->
+    <div class="graf-card" style="display:flex; flex-direction:column; height:700px;">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(230,0,0,0.1);display:flex;align-items:center;justify-content:center;color:#e60000;">
+                <i class="fas fa-ranking-star"></i>
+            </div>
+            <div style="flex:1;">
+                <h4 style="margin:0;font-size:1rem;font-weight:700;color:#0f172a;">Ranking</h4>
+                <p style="margin:0;font-size:0.75rem;color:#94a3b8;">Top 15 mais consumidas</p>
+            </div>
+        </div>
+        <div id="ranking-consumo" style="display:flex; flex-direction:column; gap:10px; overflow-y:auto; flex:1;">
+            <div style="text-align:center; padding:40px 10px; color:#94a3b8; font-size:0.82rem;">Sem dados</div>
+        </div>
+    </div>
+
+    <!-- CHAPAS COM BAIXO CONSUMO -->
+    <div class="graf-card" style="display:flex; flex-direction:column; height:700px;">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(245,158,11,0.1);display:flex;align-items:center;justify-content:center;color:#d97706;flex-shrink:0;">
+                <i class="fas fa-triangle-exclamation"></i>
+            </div>
+            <div style="flex:1;">
+                <h4 style="margin:0;font-size:1rem;font-weight:700;color:#0f172a;">Chapas com Baixo Consumo</h4>
+                <p style="margin:0;font-size:0.75rem;color:#94a3b8;">Candidatas a revisão ou obsolescência</p>
+            </div>
+        </div>
+
+        <!-- badge full-width redesenhado -->
+        <div id="badge-obsoletas" style="display:none; margin-bottom:12px; padding:7px 12px;
+             background:linear-gradient(135deg, rgba(245,158,11,0.08), rgba(245,158,11,0.14));
+             border:1px solid rgba(245,158,11,0.3); border-radius:8px;
+             align-items:center; gap:10px;">
+            <i class="fas fa-triangle-exclamation" style="color:#f59e0b; font-size:0.78rem; flex-shrink:0;"></i>
+            <span id="badge-obsoletas-texto" style="font-size:0.78rem; font-weight:700; color:#92400e; flex:1;"></span>
+            <span style="font-size:0.68rem; color:#b45309; background:rgba(245,158,11,0.15);
+                  padding:2px 8px; border-radius:99px; font-weight:600; white-space:nowrap;">abaixo da média</span>
+        </div>
+
+        <div id="lista-obsoletas" style="display:flex; flex-direction:column; gap:8px; overflow-y:auto; flex:1;">
+            <div style="text-align:center; padding:30px; color:#94a3b8; font-size:0.82rem;">Sem dados</div>
+        </div>
+    </div>
+</div>
+
+<!-- NOVO CARD: Tendência de Consumo Recorrente -->
+<div class="graf-card" id="card-tendencia-recorrente">
+  <div class="consumo-planejamento-head">
+    <div class="consumo-planejamento-title">
+      <div class="consumo-planejamento-icon">
+        <i class="fas fa-chart-line"></i>
+      </div>
+
+      <div class="consumo-planejamento-texts">
+        <h4>Planejamento Mensal por Fábrica</h4>
+        <p>
+          Previsão do consumo de chapas por código, baseada no histórico mensal filtrado por fábrica,
+          com janela analítica de 12, 18 ou 24 meses.
+        </p>
+      </div>
+    </div>
+
+    <div class="consumo-planejamento-filtros">
+      <div class="filtro-grupo filtro-grupo-fabrica">
+        <label for="filtro-tendencia-fabrica" class="filtro-label">Fábrica</label>
+        <select id="filtro-tendencia-fabrica" class="filtro-select">
+          <option value="">Todas</option>
+          <option value="VOTUPORANGA I">Votuporanga I</option>
+          <option value="VOTUPORANGA II">Votuporanga II</option>
+          <option value="VOTUPORANGA IV">Votuporanga IV</option>
+          <option value="RIO PRETO I">Rio Preto I</option>
+          <option value="RIO PRETO II">Rio Preto II</option>
+          <option value="MIRASSOL I">Mirassol I</option>
+          <option value="MIRASSOL II">Mirassol II</option>
+          <option value="ROSEIRA">Roseira</option>
+          <option value="SIMES FILHO">Simoes Filho</option>
+          <option value="APARECIDA DO TABOADO">Aparecida do Taboado</option>
+        </select>
+      </div>
+
+      <div class="filtro-grupo filtro-grupo-janela">
+        <label for="filtro-tendencia-janela" class="filtro-label">Janela de análise</label>
+        <select id="filtro-tendencia-janela" class="filtro-select">
+          <option value="12">12 meses</option>
+          <option value="18">18 meses</option>
+          <option value="24" selected>24 meses</option>
+        </select>
+      </div>
+
+      <div class="filtro-grupo filtro-grupo-tendencia-codigo" style="position: static;">
+        <label class="filtro-label">
+          <i class="fas fa-hashtag" style="margin-right:4px; color:#e60000;"></i>
+          Código da Chapa
+        </label>
+
+        <div id="ms-tend-trigger" class="ms-trigger-btn" onclick="toggleFiltroTendenciaCodigo(event)">
+          <span id="ms-tend-label">Selecione uma chapa...</span>
+          <i class="fas fa-chevron-down ms-arrow" id="ms-tend-arrow"></i>
+        </div>
+      </div>
+
+      <div class="filtro-grupo filtro-grupo-limpar">
+  <label class="filtro-label" style="opacity:0;">Ações</label>
+  <button
+    type="button"
+    onclick="limparFiltrosTendencia()"
+    style="
+      padding: 7px 14px;
+      background: var(--surface-1);
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: var(--shadow-xs);
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      min-height: 32px;
+    "
+    onmouseenter="
+      this.style.background='var(--surface-0)';
+      this.style.borderColor='var(--primary)';
+      this.style.color='var(--primary)';
+      this.style.boxShadow='0 0 0 3px rgba(230,0,0,0.08)';
+    "
+    onmouseleave="
+      this.style.background='var(--surface-1)';
+      this.style.borderColor='var(--border)';
+      this.style.color='var(--text-muted)';
+      this.style.boxShadow='var(--shadow-xs)';
+    ">
+    <i class="fas fa-eraser"></i> Limpar Filtros
+  </button>
+</div>
+    </div>
+  </div>
+
+  <input type="hidden" id="filtro-tendencia-codigo" value="">
+
+  <div id="ms-tend-dropdown" class="ms-dropdown-panel ms-dropdown-panel-tendencia" style="display:none;">
+    <div class="ms-search-wrap">
+      <i class="fas fa-search ms-search-icon"></i>
+      <input
+        id="ms-tend-busca"
+        type="text"
+        placeholder="Buscar código..."
+        oninput="filtrarListaTendenciaCodigos(this.value)"
+        class="ms-search-input"
+      >
+    </div>
+
+    <div class="ms-acoes">
+      <button type="button" onclick="selecionarCodigoTendenciaPrimeiro()" class="ms-btn-acao ms-btn-todas">
+        <i class="fas fa-check-double"></i>
+        Selecionar padrão
+      </button>
+
+      <button type="button" onclick="limparCodigoTendencia()" class="ms-btn-acao ms-btn-limpar">
+        <i class="fas fa-times"></i>
+        Limpar
+      </button>
+    </div>
+
+    <div id="ms-tend-lista" class="ms-lista"></div>
+
+    <div class="ms-footer">
+      <span id="ms-tend-contador">0 opções</span>
+      <button type="button" onclick="toggleFiltroTendenciaCodigo(event)" class="ms-btn-fechar">
+        Fechar
+      </button>
+    </div>
+  </div>
+
+  <div id="consumo-tendencia-skeleton" style="display:none;">
+    <div class="skeleton-line-card">
+      <div class="skeleton-line-header"></div>
+      <div class="skeleton-line-chart"></div>
+      <div class="skeleton-line-footer"></div>
+    </div>
+  </div>
+
+  <div id="consumo-tendencia-empty" style="display:none; padding:32px 20px; text-align:center; color:#94a3b8;">
+    <i class="fas fa-wave-square" style="font-size:1.8rem; opacity:.35; display:block; margin-bottom:10px;"></i>
+    <div style="font-size:.92rem; font-weight:600; color:#475569; margin-bottom:4px;">
+      Dados insuficientes para gerar tendência estatística
+    </div>
+    <div style="font-size:.8rem;">
+      Mínimo: 3 meses
+    </div>
+  </div>
+
+  <div id="consumo-tendencia-meta" style="display:none; margin-bottom:12px;"></div>
+  <div id="consumo-tendencia-sugestao" style="display:none; margin-bottom:12px;"></div>
+
+  <div id="consumo-tendencia-wrap" style="position:relative; height:340px; display:none;">
+    <canvas id="graficoConsumoTendencia"></canvas>
+  </div>
+</div>
+
+<!-- ============================================================
+     BLOCOS DE INTELIGÊNCIA ANALÍTICA - VISÃO ESTRATÉGICA
+     ============================================================ -->
+<div class="graf-card">
+  <div id="sec-inteligencia">
+
+    <!-- Cabeçalho -->
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+      <div style="width:36px;height:36px;border-radius:10px;background:rgba(230,0,0,0.08);display:flex;align-items:center;justify-content:center;color:#e60000;font-size:0.95rem;flex-shrink:0;">
+        <i class="fas fa-brain"></i>
+      </div>
+      <div>
+        <h4 style="margin:0;font-size:1rem;font-weight:700;color:#0f172a;">Visão Estratégica de Chapas</h4>
+        <p style="margin:0;font-size:0.75rem;color:#94a3b8;">Análise estratégica para padronização e otimização do mix de chapas</p>
+      </div>
+    </div>
+
+    <!-- ====== LINHA 1: SCORECARD FIRST GLANCE ====== -->
+    <div id="scorecard-estrategico" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px;">
+
+      <!-- KPI 1: Núcleo 80% -->
+      <div class="sc-kpi" id="sc-nucleo" tabindex="0">
+        <div class="sc-kpi-bg-icon"><i class="fas fa-chart-pie"></i></div>
+        <div class="sc-kpi-top">
+          <span class="sc-kpi-label"><i class="fas fa-chart-pie"></i> Núcleo 80%</span>
+          <span class="sc-kpi-badge" id="sc-nucleo-badge">—</span>
+        </div>
+        <div class="sc-kpi-value" id="sc-nucleo-val">—</div>
+        <div class="sc-kpi-sub" id="sc-nucleo-sub">chapas concentram 80% do consumo</div>
+        <div class="sc-kpi-divider"></div>
+        <div class="sc-kpi-bar-wrap"><div class="sc-kpi-bar" id="sc-nucleo-bar" style="background:#16a34a"></div></div>
+        <div class="sc-kpi-footer" id="sc-nucleo-footer"></div>
+        <div class="sc-kpi-tooltip" id="sc-nucleo-tip">
+          <strong>O que significa?</strong><br>
+          Identifica quantas chapas são responsáveis por 80% do consumo total.<br>
+          Quanto menor esse número relativo ao mix total, mais concentrado e eficiente é o portfólio.
+        </div>
+      </div>
+
+      <!-- KPI 2: Tendência -->
+      <div class="sc-kpi" id="sc-tendencia" tabindex="0">
+        <div class="sc-kpi-bg-icon"><i class="fas fa-arrow-trend-up"></i></div>
+        <div class="sc-kpi-top">
+          <span class="sc-kpi-label"><i class="fas fa-arrow-trend-up"></i> Tendência do Mix</span>
+          <span class="sc-kpi-badge" id="sc-tend-badge">—</span>
+        </div>
+        <div class="sc-kpi-value" id="sc-tend-val">—</div>
+        <div class="sc-kpi-sub" id="sc-tend-sub">chapas com consumo em alta ▲</div>
+        <div class="sc-kpi-divider"></div>
+        <div class="sc-kpi-bar-wrap"><div class="sc-kpi-bar" id="sc-tend-bar" style="background:#2563eb"></div></div>
+        <div class="sc-kpi-footer" id="sc-tend-footer"></div>
+        <div class="sc-kpi-tooltip" id="sc-tend-tip">
+          <strong>O que significa?</strong><br>
+          Compara os últimos 3 meses com os 3 anteriores.<br>
+          Chapas com crescimento acima de 15% são classificadas como "em alta".
+        </div>
+      </div>
+
+      <!-- KPI 3: Ação Necessária -->
+      <div class="sc-kpi sc-kpi-danger" id="sc-gestao" tabindex="0">
+        <div class="sc-kpi-bg-icon"><i class="fas fa-triangle-exclamation"></i></div>
+        <div class="sc-kpi-top">
+          <span class="sc-kpi-label"><i class="fas fa-triangle-exclamation"></i> Ação Necessária</span>
+          <span class="sc-kpi-badge" id="sc-gestao-badge">—</span>
+        </div>
+        <div class="sc-kpi-value" id="sc-gestao-val">—</div>
+        <div class="sc-kpi-sub">candidatas à exclusão do cadastro</div>
+        <div class="sc-kpi-divider"></div>
+        <div class="sc-kpi-bar-wrap"><div class="sc-kpi-bar" id="sc-gestao-bar" style="background:#d97706"></div></div>
+        <div class="sc-kpi-footer" id="sc-gestao-footer"></div>
+        <div class="sc-kpi-tooltip" id="sc-gestao-tip">
+          <strong>O que significa?</strong><br>
+          Chapas que combinam 3 fatores: baixo consumo, alta inatividade e tendência de queda.<br>
+          São candidatas à inativação para reduzir complexidade do cadastro.
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ====== LINHA 2: NÚCLEO ESTRATÉGICO — 4 colunas ====== -->
+    <div class="intel-card" id="intel-card-nucleo">
+      <div class="intel-hd-topbar"></div>
+      <div class="intel-card-header" onclick="toggleIntelCard('intel-card-nucleo')">
+        <div class="intel-hd-left">
+          <div class="intel-hd-icon-wrap">
+            <i class="fas fa-chart-bar"></i>
+          </div>
+          <div class="intel-hd-texts">
+            <div class="intel-hd-title">Núcleo Estratégico</div>
+            <div class="intel-hd-subtitle">Chapas essenciais do Core Mix — manter, padronizar e monitorar tendências</div>
+          </div>
+        </div>
+        <div class="intel-hd-right">
+          <div class="intel-hd-minikpi"></div>
+          <span class="intel-hd-badge-exec intel-hd-badge-green">Core Mix</span>
+          <div class="intel-hd-chevron"><i class="fas fa-chevron-down"></i></div>
+        </div>
+      </div>
+      <div class="intel-card-body" style="display:none">
+        <div class="intel-body-summary intel-body-summary-green">
+          <i class="fas fa-circle-info"></i>
+          <span><strong>Objetivo:</strong> Monitorar as chapas do Core Mix 80/20, identificar quais estão em crescimento e quais apresentam queda — base para decisões de padronização e descontinuação.</span>
+        </div>
+        <div class="intel-4col">
+
+          <div class="intel-col">
+            <div class="intel-subsec-title"><i class="fas fa-arrow-trend-up"></i> Tendência de Consumo</div>
+            <div style="font-size:0.72rem;color:#94a3b8;margin-bottom:8px;">Últimos 3 meses vs. 3 anteriores</div>
+            <div id="intel-tendencia-content"><div class="intel-empty">Carregando...</div></div>
+          </div>
+
+          <div class="intel-col">
+            <div class="intel-subsec-title"><i class="fas fa-arrow-trend-down"></i> Tendência de Queda</div>
+            <div style="font-size:0.72rem;color:#94a3b8;margin-bottom:8px;">Chapas com consumo caindo no período</div>
+            <div id="intel-tendencia-queda-content"><div class="intel-empty">Carregando...</div></div>
+          </div>
+
+          <div class="intel-col">
+            <div class="intel-subsec-title"><i class="fas fa-calendar-xmark"></i> Inatividade por Chapa</div>
+            <div style="font-size:0.72rem;color:#94a3b8;margin-bottom:8px;">Meses sem consumo dentro do período filtrado</div>
+            <div id="intel-inatividade-content"><div class="intel-empty">Carregando...</div></div>
+          </div>
+
+          <div class="intel-col">
+            <div class="intel-subsec-title"><i class="fas fa-clock-rotate-left"></i> Última Data de Uso</div>
+            <div style="font-size:0.72rem;color:#94a3b8;margin-bottom:8px">Última movimentação registrada no período</div>
+            <div id="intel-ultimadata-content"><div class="intel-empty">Carregando...</div></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== LINHA 3: INTELIGÊNCIA DE PORTFÓLIO — 4 colunas ====== -->
+    <div class="intel-card" id="intel-card-portfolio" style="margin-top:12px;">
+      <div class="intel-hd-topbar"></div>
+      <div class="intel-card-header" onclick="toggleIntelCard('intel-card-portfolio')">
+        <div class="intel-hd-left">
+          <div class="intel-hd-icon-wrap">
+            <i class="fas fa-magnifying-glass-chart"></i>
+          </div>
+          <div class="intel-hd-texts">
+            <div class="intel-hd-title">Inteligência de Portfólio</div>
+            <div class="intel-hd-subtitle">Visão analítica do mix — identificar redundâncias e oportunidades</div>
+          </div>
+        </div>
+        <div class="intel-hd-right">
+          <span class="intel-hd-badge-exec intel-hd-badge-blue">Análise de Mix</span>
+          <div class="intel-hd-chevron"><i class="fas fa-chevron-down"></i></div>
+        </div>
+      </div>
+      <div class="intel-card-body" style="display:none">
+        <div class="intel-body-summary intel-body-summary-blue">
+          <i class="fas fa-circle-info"></i>
+          <span><strong>Objetivo:</strong> Identificar redundâncias no cadastro, medir concentração do consumo (Pareto 80/20) e comparar padronização entre unidades fabris.</span>
+        </div>
+        <div class="intel-4col">
+
+          <div class="intel-col">
+            <div class="intel-subsec-title"><i class="fas fa-chart-pie"></i> Concentração 80/20</div>
+            <div id="intel-pareto-content"><div class="intel-empty">Carregando...</div></div>
+          </div>
+
+          <div class="intel-col">
+            <div class="intel-subsec-title"><i class="fas fa-industry"></i> Score de Padronização por Fábrica</div>
+            <div id="intel-padronizacao-content"><div class="intel-empty">Carregando...</div></div>
+          </div>
+
+          <div class="intel-col">
+            <div class="intel-subsec-title"><i class="fas fa-layer-group"></i> Índice de Diversidade por Unidade</div>
+            <div style="font-size:0.72rem;color:#94a3b8;margin-bottom:8px;">Quantidade de códigos distintos por fábrica</div>
+            <div id="intel-diversidade-content"><div class="intel-empty">Carregando...</div></div>
+          </div>
+
+          <div class="intel-col">
+            <div class="intel-subsec-title"><i class="fas fa-code-compare"></i> Comparativo entre Unidades</div>
+            <div style="font-size:0.72rem;color:#94a3b8;margin-bottom:8px;">Mesmo código — consumo por fábrica</div>
+            <div style="margin-bottom:8px;">
+              <input id="intel-compare-input" type="text" placeholder="Digite o código da chapa..."
+                style="width:100%;padding:7px 10px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:0.82rem;font-family:inherit;outline:none;transition:border-color 0.2s;box-sizing:border-box;"
+                oninput="renderizarComparativoUnidades(this.value)"
+                onfocus="this.style.borderColor='#e60000'" onblur="this.style.borderColor='#e2e8f0'">
+            </div>
+            <div id="intel-comparativo-content"><div class="intel-empty">Digite um código acima para ver o comparativo</div></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== LINHA 4: GESTÃO & AÇÃO — largura total ====== -->
+    <div class="intel-card" id="intel-card-gestao" style="margin-top:12px;">
+      <div class="intel-hd-topbar"></div>
+      <div class="intel-card-header" onclick="toggleIntelCard('intel-card-gestao')">
+        <div class="intel-hd-left">
+          <div class="intel-hd-icon-wrap">
+            <i class="fas fa-gears"></i>
+          </div>
+          <div class="intel-hd-texts">
+            <div class="intel-hd-title">Gestão de Ações &amp; Otimização</div>
+            <div class="intel-hd-subtitle">Ferramentas de decisão, limpeza do cadastro e exclusão de obsoletos</div>
+          </div>
+        </div>
+        <div class="intel-hd-right">
+          <div class="intel-hd-minikpi"></div>
+          <span class="intel-hd-badge-exec intel-hd-badge-red">Ação Pendente</span>
+          <div class="intel-hd-chevron"><i class="fas fa-chevron-down"></i></div>
+        </div>
+      </div>
+      <div class="intel-card-body" style="display:none">
+        <div class="intel-body-summary intel-body-summary-red">
+          <i class="fas fa-triangle-exclamation"></i>
+          <span><strong>Ação Necessária:</strong> Revise as candidatas à exclusão abaixo. Selecione as chapas e use "Exportar CSV" para encaminhar à diretoria para aprovação formal de descontinuação.</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div>
+            <div class="intel-subsec-title" style="margin-bottom:2px;"><i class="fas fa-trash-can-arrow-up"></i> Candidatas à Exclusão</div>
+            <div style="font-size:0.72rem;color:#94a3b8;">Baixo consumo + inatividade + tendência de queda</div>
+          </div>
+          <button id="btn-exportar-candidatas" onclick="exportarCandidatasExclusao()"
+            style="display:none;padding:6px 14px;background:#0f172a;color:#fff;border:none;border-radius:8px;font-size:0.75rem;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:6px;">
+            <i class="fas fa-file-export"></i> Exportar CSV
+          </button>
+        </div>
+
+        <div id="intel-candidatas-content"><div class="intel-empty">Carregando...</div></div>
+
+        <div id="intel-candidatas-actions" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid #f1f5f9;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:#64748b;">
+            <span id="intel-candidatas-sel-count">0 selecionadas</span>
+            <div style="display:flex;gap:8px;">
+              <button onclick="selecionarTodasCandidatas(true)" style="padding:4px 10px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:6px;font-size:0.73rem;cursor:pointer;font-family:inherit;">Marcar todas</button>
+              <button onclick="selecionarTodasCandidatas(false)" style="padding:4px 10px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:6px;font-size:0.73rem;cursor:pointer;font-family:inherit;">Desmarcar</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Espaçador inferior -->
+<div style="height:5px;flex-shrink:0;"></div>
+
+</div><!-- ✅ fecha #aba-consumo -->
+
+<div id="aba-solicitacao" class="main-tab-content show">
+  <div class="sol-wrapper">
+
+    <!-- Cabeçalho da seção -->
+    <div class="sol-header">
+      <div class="sol-header-icon">
+        <i class="fas fa-clipboard-check"></i>
+      </div>
+      <div>
+        <h2 class="sol-title">Nova Solicitação de Código</h2>
+        <p class="sol-subtitle">Preencha os dados da chapa para solicitar um novo código ao sistema</p>
+      </div>
+    </div>
+
+    <!-- Card principal do formulário -->
+    <div class="sol-card">
+
+      <!-- Seção: Especificações Técnicas -->
+      <div class="sol-section">
+        <div class="sol-section-label">
+          <i class="fas fa-cog"></i> Especificações Técnicas
+        </div>
+        <div class="sol-grid">
+
+          <div class="sol-field sol-field--full">
+            <label class="sol-label" for="solMaterial">Material <span class="sol-required">*</span></label>
+            <select class="sol-input" id="solMaterial" required>
+              <option value="" disabled selected>Selecione o material...</option>
+              <option value="A572 GR50">A572 GR50</option>
+              <option value="Alumínio">Alumínio</option>
+              <option value="Alumínio Xadrez">Alumínio Xadrez</option>
+              <option value="Alumínio Branco">Alumínio Branco</option>
+              <option value="Domex/Docol">Domex/Docol</option>
+              <option value="Galvanizado">Galvanizado</option>
+              <option value="Hardox/Ravur">Hardox/Ravur</option>
+              <option value="Inox 430">Inox 430</option>
+              <option value="Inox 410D">Inox 410D</option>
+              <option value="Inox 410M">Inox 410M</option>
+              <option value="Inox Aisi 304">Inox Aisi 304</option>
+              <option value="Inox Endur 300">Inox Endur 300</option>
+              <option value="LN 28">LN 28</option>
+              <option value="LNE 380">LNE 380</option>
+              <option value="LNE 600">LNE 600</option>
+              <option value="LNE 700">LNE 700</option>
+              <option value="RER 250">RER 250</option>
+              <option value="SAC 300">SAC 300</option>
+              <option value="SAE 1006 BFF">SAE 1006 BFF</option>
+              <option value="SAE 1008 BFF">SAE 1008 BFF</option>
+              <option value="SAE 1010 BFF">SAE 1010 BFF</option>
+              <option value="SAE 1008 BQ">SAE 1008 BQ</option>
+              <option value="SAE 1008 BQ XADREZ">SAE 1008 BQ Xadrez</option>
+              <option value="SAE 1010/20">SAE 1010/20</option>
+              <option value="TUB 260">TUB 260</option>
+              <option value="Aço Xadrez">Aço Xadrez</option>
+              <option value="Pré-pintada">Pré-pintada</option>
+            </select>
+          </div>
+
+<div class="sol-field">
+    <label class="sol-label" for="solBitola">Bitola (mm) <span class="sol-required">*</span></label>
+    <input class="sol-input" type="text" id="solBitola" inputmode="decimal" required placeholder="Ex: 1.5" onkeydown="if(['e','E','+','-'].includes(event.key)) event.preventDefault()">
+</div>
+<div class="sol-field">
+    <label class="sol-label" for="solLargura">Largura (mm) <span class="sol-required">*</span></label>
+    <input class="sol-input" type="number" id="solLargura" min="1" required placeholder="Ex: 500" onkeydown="if(['e','E','+','-'].includes(event.key)) event.preventDefault()">
+</div>
+<div class="sol-field">
+    <label class="sol-label" for="solComprimento">Comprimento (mm) <span class="sol-required">*</span></label>
+    <input class="sol-input" type="number" id="solComprimento" min="1" required placeholder="Ex: 1000" onkeydown="if(['e','E','+','-'].includes(event.key)) event.preventDefault()">
+</div>
+
+        </div>
+      </div>
+
+      <div class="sol-divider"></div>
+
+      <!-- Seção: Informações do Solicitante -->
+    <div class="sol-section">
+    <div class="sol-section-label">
+        <i class="fas fa-user"></i> Informações do Solicitante
+    </div>
+    <div class="sol-grid">
+
+        <div class="sol-field sol-field--full">
+        <label class="sol-label" for="solMotivo">Motivo da Solicitação <span class="sol-required">*</span></label>
+        <input class="sol-input" type="text" id="solMotivo" required minlength="10"
+            placeholder="Descreva o motivo desta solicitação (mín. 10 caracteres)">
+        </div>
+
+        <div class="sol-field">
+        <label class="sol-label" for="solEmail">
+            <i class="fas fa-envelope" style="color:#e60000;font-size:0.75rem"></i> E-mail do Solicitante <span class="sol-required">*</span>
+        </label>
+        <input
+          class="sol-input"
+          type="email"
+          id="solEmail"
+          required
+          placeholder="seu@facchini.com.br"
+          pattern="^[a-zA-Z0-9._%+\-]+@facchini\.com\.br$"
+          title="Use apenas um e-mail @facchini.com.br"
+        >
+        </div>
+
+        <div class="sol-field">
+        <label class="sol-label" for="solFabrica">
+            <i class="fas fa-industry" style="color:#e60000;font-size:0.75rem"></i> Fábrica / Unidade <span class="sol-required">*</span>
+        </label>
+        <select class="sol-input" id="solFabrica" required>
+            <option value="" disabled selected>Selecione a unidade...</option>
+            <option value="VOTUPORANGA I">VOTUPORANGA I</option>
+            <option value="VOTUPORANGA II">VOTUPORANGA II</option>
+            <option value="VOTUPORANGA IV">VOTUPORANGA IV</option>
+            <option value="RIO PRETO I">RIO PRETO I</option>
+            <option value="RIO PRETO II">RIO PRETO II</option>
+            <option value="MIRASSOL I">MIRASSOL I</option>
+            <option value="MIRASSOL II">MIRASSOL II</option>
+            <option value="ROSEIRA">ROSEIRA</option>
+            <option value="SIMES FILHO">SIMES FILHO</option>
+            <option value="APARECIDA DO TABOADO">APARECIDA DO TABOADO</option>
+        </select>
+        </div>
+
+    </div>
+    </div>
+
+      <div class="sol-divider"></div>
+
+      <!-- Seção: Anexos -->
+      <div class="sol-section">
+        <div class="sol-section-label">
+          <i class="fas fa-paperclip"></i> Anexos <span class="sol-optional">(opcional)</span>
+        </div>
+        <div class="sol-upload-area" onclick="document.getElementById('solArquivo').click()">
+          <i class="fas fa-cloud-arrow-up sol-upload-icon"></i>
+          <p class="sol-upload-text">Clique para selecionar ou arraste arquivos aqui</p>
+          <p class="sol-upload-hint">PDF, JPG ou PNG · Vários arquivos permitidos</p>
+          <input type="file" id="solArquivo" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" multiple
+            style="display:none" onchange="atualizarNomeArquivo(this)">
+        </div>
+        <p class="sol-upload-filename" id="solArquivoNome"></p>
+      </div>
+
+      <!-- Footer do card -->
+      <div class="sol-card-footer">
+        <div class="sol-toast-error" id="solToastErro">
+            <i class="fas fa-circle-exclamation"></i>
+            <span id="solToastErroTexto">Preencha todos os campos obrigatórios.</span>
+        </div>
+
+        <div id="statusAnalise" class="status-msg"></div>
+
+        <button class="sol-btn-submit" id="btnEnviarSolicitacao" onclick="analisarSolicitacao()">
+            <span class="btn-spinner"></span>
+            <i class="fas fa-paper-plane btn-icon"></i>
+            Enviar Solicitação
+        </button>
+      </div>
+
+    </div><!-- /sol-card -->
+
+    <div class="resultado" id="resultado"></div>
+
+  </div><!-- /sol-wrapper -->
+</div>
+
+<div id="aba-informacoes" class="main-tab-content">
+    <div class="section">
+        <h2>📊 Status do Sistema</h2>
+        <p style="color: #64748b; margin-bottom: 25px;">Consultar cadastro de matéria-prima.</p>
+
+        <div class="info-grid-consulta">
+
+            <!-- CARD CHAPAS -->
+            <div class="info-card-consulta">
+                <div class="card-consulta-topbar" style="background: linear-gradient(135deg, #e60000, #cc0000);"></div>
+                <div class="card-consulta-body">
+                    <div class="card-consulta-icon" style="background: #fff0f0; color: #e60000;">
+                        <i class="fas fa-layer-group" style="font-size:1.6rem;"></i>
+                    </div>
+                    <div class="card-consulta-info">
+                        <span class="card-consulta-label">Chapas Registradas</span>
+                        <span class="card-consulta-number" id="countChapas">-</span>
+                        <span class="card-consulta-sub">itens no banco de dados</span>
+                    </div>
+                </div>
+                <div class="card-consulta-actions">
+                    <button class="btn-consulta-action" onclick="toggleTabela('tabela-chapas')">
+                        <i class="fas fa-list"></i> Ver Detalhes
+                    </button>
+                    <button class="btn-consulta-action" onclick="baixarChapas()">
+                        <i class="fas fa-download"></i> Baixar Dados
+                    </button>
+                </div>
+            </div>
+
+            <!-- CARD BOBINAS -->
+            <div class="info-card-consulta">
+                <div class="card-consulta-topbar" style="background: linear-gradient(135deg, #0f172a, #334155);"></div>
+                <div class="card-consulta-body">
+                    <div class="card-consulta-icon" style="background: #f1f5f9; color: #0f172a;">
+                        <i class="fas fa-circle-notch" style="font-size:1.6rem;"></i>
+                    </div>
+                    <div class="card-consulta-info">
+                        <span class="card-consulta-label">Bobinas Registradas</span>
+                        <span class="card-consulta-number" id="countBobinas">-</span>
+                        <span class="card-consulta-sub">itens no banco de dados</span>
+                    </div>
+                </div>
+                <div class="card-consulta-actions">
+                    <button class="btn-consulta-action" onclick="toggleTabela('tabela-bobinas')">
+                        <i class="fas fa-list"></i> Ver Detalhes
+                    </button>
+                    <button class="btn-consulta-action" onclick="baixarBobinas()">
+                        <i class="fas fa-download"></i> Baixar Dados
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<!-- ===== TABELA CHAPAS ===== -->
+<div id="tabela-chapas" class="table-container" style="display: none; overflow: hidden; max-height: none;">
+    <div class="section" style="border:none; box-shadow:none; margin:0; padding:0; display:flex; flex-direction:column;">
+
+        <!-- CAMADA 1: Título + Limpar + Fechar -->
+        <div style="flex-shrink:0; background:white; display:flex; justify-content:space-between; align-items:center; padding:15px 20px; border-bottom:1px solid #e2e8f0;">
+            <h2 style="margin:0; font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted);">
+                <i class="fas fa-layer-group" style="color:var(--primary);"></i> Chapas Registradas
+            </h2>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <button class="btn-small" onclick="limparFiltrosChapas()">
+                    <i class="fa-solid fa-eraser"></i> Limpar Filtros
+                </button>
+                <button class="btn-small" onclick="toggleTabela('tabela-chapas')">
+                    <i class="fas fa-times"></i> Fechar
+                </button>
+            </div>
+        </div>
+
+        <!-- CAMADA 2: Thead com filtros -->
+        <div style="flex-shrink:0; overflow:hidden; background:#f8fafc; border-bottom:2px solid #e2e8f0;">
+            <table class="tabela-filtros" style="width:100%; table-layout:fixed; margin:0;">
+                <colgroup>
+                    <col style="width:18%">
+                    <col style="width:24%">
+                    <col style="width:14%">
+                    <col style="width:14%">
+                    <col style="width:16%">
+                    <col style="width:14%">
+                </colgroup>
+                <thead>
+                    <tr class="header-row">
+                        <th style="background:#f8fafc;">Código
+                            <div class="filtro-inline">
+                                <input type="text" class="filtro-input" id="filtroChapasCodigo" placeholder="Buscar..." oninput="filtrarTabelaChapas()">
+                            </div>
+                        </th>
+                        <th style="background:#f8fafc;">Material
+                            <div class="filtro-inline">
+                                <select class="filtro-input" id="filtroChapasMaterial" onchange="filtrarTabelaChapas()">
+                                    <option value="">Todos</option>
+                                    <option value="A572 GR50">A572 GR50</option>
+                                    <option value="Alumínio">Alumínio</option>
+                                    <option value="Alumínio Xadrez">Alumínio Xadrez</option>
+                                    <option value="Alumínio Branco">Alumínio Branco</option>
+                                    <option value="Domex/Docol">Domex/Docol</option>
+                                    <option value="Galvanizado">Galvanizado</option>
+                                    <option value="Hardox/Ravur">Hardox/Ravur</option>
+                                    <option value="Inox 430">Inox 430</option>
+                                    <option value="Inox 410D">Inox 410D</option>
+                                    <option value="Inox 410M">Inox 410M</option>
+                                    <option value="Inox Aisi 304">Inox Aisi 304</option>
+                                    <option value="Inox Endur 300">Inox Endur 300</option>
+                                    <option value="LN 28">LN 28</option>
+                                    <option value="LNE 380">LNE 380</option>
+                                    <option value="LNE 600">LNE 600</option>
+                                    <option value="LNE 700">LNE 700</option>
+                                    <option value="RER 250">RER 250</option>
+                                    <option value="SAC 300">SAC 300</option>
+                                    <option value="SAE 1006 BFF">SAE 1006 BFF</option>
+                                    <option value="SAE 1008 BFF">SAE 1008 BFF</option>
+                                    <option value="SAE 1010 BFF">SAE 1010 BFF</option>
+                                    <option value="SAE 1008 BQ">SAE 1008 BQ</option>
+                                    <option value="SAE 1008 BQ XADREZ">SAE 1008 BQ Xadrez</option>
+                                    <option value="SAE 1010/20">SAE 1010/20</option>
+                                    <option value="TUB 260">TUB 260</option>
+                                    <option value="Aço Xadrez">Aço Xadrez</option>
+                                    <option value="Pré-pintada">Pré-pintada</option>
+                                </select>
+                            </div>
+                        </th>
+                        <th style="background:#f8fafc;">Bitola (mm)
+                            <div class="filtro-inline">
+                                <input type="number" class="filtro-input" id="filtroChapasBitola" step="0.1" oninput="filtrarTabelaChapas()">
+                            </div>
+                        </th>
+                        <th style="background:#f8fafc;">Largura (mm)
+                            <div class="filtro-inline">
+                                <input type="number" class="filtro-input" id="filtroChapasLargura" oninput="filtrarTabelaChapas()">
+                            </div>
+                        </th>
+                        <th style="background:#f8fafc;">Comprimento (mm)
+                            <div class="filtro-inline">
+                                <input type="number" class="filtro-input" id="filtroChapasComprimento" oninput="filtrarTabelaChapas()">
+                            </div>
+                        </th>
+                        <th style="background:#f8fafc; text-align:center;">Ações</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+
+        <!-- CAMADA 3: Tbody -->
+        <div style="overflow-y:auto; max-height:400px;">
+            <table class="tabela-filtros" style="width:100%; table-layout:fixed; margin:0;">
+                <colgroup>
+                    <col style="width:18%">
+                    <col style="width:24%">
+                    <col style="width:14%">
+                    <col style="width:14%">
+                    <col style="width:16%">
+                    <col style="width:14%">
+                </colgroup>
+                <tbody id="tabelaChapasBotao">
+                    <tr><td colspan="6" style="text-align:center; color:#999;">Carregando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+    
+</div>
+
+<!-- ===== TABELA BOBINAS ===== -->
+<div id="tabela-bobinas" class="table-container" style="display: none; overflow: hidden; max-height: none;">
+    <div class="section" style="border:none; box-shadow:none; margin:0; padding:0; display:flex; flex-direction:column;">
+
+        <!-- CAMADA 1: Título + Limpar + Fechar -->
+        <div style="flex-shrink:0; background:white; display:flex; justify-content:space-between; align-items:center; padding:15px 20px; border-bottom:1px solid #e2e8f0;">
+            <h2 style="margin:0; font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted);">
+                <i class="fas fa-circle-dot" style="color:var(--primary);"></i> Bobinas Registradas
+            </h2>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <button class="btn-small" onclick="limparFiltrosBobinas()">
+                    <i class="fa-solid fa-eraser"></i> Limpar Filtros
+                </button>
+                <button class="btn-small" onclick="toggleTabela('tabela-bobinas')">
+                    <i class="fas fa-times"></i> Fechar
+                </button>
+            </div>
+        </div>
+
+        <!-- CAMADA 2: Thead com filtros -->
+        <div style="flex-shrink:0; overflow:hidden; background:#f8fafc; border-bottom:2px solid #e2e8f0;">
+            <table class="tabela-filtros" style="width:100%; table-layout:fixed; margin:0;">
+                <colgroup>
+                    <col style="width:22%">
+                    <col style="width:28%">
+                    <col style="width:16%">
+                    <col style="width:20%">
+                    <col style="width:14%">
+                </colgroup>
+                <thead>
+                    <tr class="header-row">
+                        <th style="background:#f8fafc;">Código
+                            <div class="filtro-inline">
+                                <input type="text" class="filtro-input" id="filtroBobinasCodigo" placeholder="Buscar..." oninput="filtrarTabelaBobinas()">
+                            </div>
+                        </th>
+                        <th style="background:#f8fafc;">Material
+                            <div class="filtro-inline">
+                                <select class="filtro-input" id="filtroBobinasMaterial" onchange="filtrarTabelaBobinas()">
+                                    <option value="">Todos</option>
+                                    <option value="A572 GR50">A572 GR50</option>
+                                    <option value="Alumínio">Alumínio</option>
+                                    <option value="Alumínio Xadrez">Alumínio Xadrez</option>
+                                    <option value="Alumínio Branco">Alumínio Branco</option>
+                                    <option value="Domex/Docol">Domex/Docol</option>
+                                    <option value="Galvanizado">Galvanizado</option>
+                                    <option value="Hardox/Ravur">Hardox/Ravur</option>
+                                    <option value="Inox 430">Inox 430</option>
+                                    <option value="Inox 410D">Inox 410D</option>
+                                    <option value="Inox 410M">Inox 410M</option>
+                                    <option value="Inox Aisi 304">Inox Aisi 304</option>
+                                    <option value="Inox Endur 300">Inox Endur 300</option>
+                                    <option value="LN 28">LN 28</option>
+                                    <option value="LNE 380">LNE 380</option>
+                                    <option value="LNE 600">LNE 600</option>
+                                    <option value="LNE 700">LNE 700</option>
+                                    <option value="RER 250">RER 250</option>
+                                    <option value="SAC 300">SAC 300</option>
+                                    <option value="SAE 1006 BFF">SAE 1006 BFF</option>
+                                    <option value="SAE 1008 BFF">SAE 1008 BFF</option>
+                                    <option value="SAE 1010 BFF">SAE 1010 BFF</option>
+                                    <option value="SAE 1008 BQ">SAE 1008 BQ</option>
+                                    <option value="SAE 1008 BQ XADREZ">SAE 1008 BQ Xadrez</option>
+                                    <option value="SAE 1010/20">SAE 1010/20</option>
+                                    <option value="TUB 260">TUB 260</option>
+                                    <option value="Aço Xadrez">Aço Xadrez</option>
+                                    <option value="Pré-pintada">Pré-pintada</option>
+                                </select>
+                            </div>
+                        </th>
+                        <th style="background:#f8fafc;">Bitola (mm)
+                            <div class="filtro-inline">
+                                <input type="number" class="filtro-input" id="filtroBobinasBitola" step="0.1" oninput="filtrarTabelaBobinas()">
+                            </div>
+                        </th>
+                        <th style="background:#f8fafc;">Largura (mm)
+                            <div class="filtro-inline">
+                                <input type="number" class="filtro-input" id="filtroBobinasLargura" step="0.1" oninput="filtrarTabelaBobinas()">
+                            </div>
+                        </th>
+                        <th style="background:#f8fafc; text-align:center;">Ações</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+
+        <!-- CAMADA 3: Tbody -->
+        <div style="overflow-y:auto; max-height:400px;">
+            <table class="tabela-filtros" style="width:100%; table-layout:fixed; margin:0;">
+                <colgroup>
+                    <col style="width:22%">
+                    <col style="width:28%">
+                    <col style="width:16%">
+                    <col style="width:20%">
+                    <col style="width:14%">
+                </colgroup>
+                <tbody id="tabelaBobinasBotao">
+                    <tr><td colspan="5" style="text-align:center; color:#999;">Carregando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>  
+
+<div style="height:24px;flex-shrink:0;"></div>
+
+</div>
+            <!-- MINHAS SOLICITAÇÕES (para solicitante) -->
+            <div id="aba-minhas-solicitacoes" class="main-tab-content">
+                <div class="section">
+                    <h2>📋 Minhas Solicitações</h2>
+                    <p style="color: #64748b; margin-bottom: 25px;">
+                        Consulte todas as solicitações que você fez usando o campo abaixo para filtrar por seu e-mail.
+                    </p>
+                    
+                    <div style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+                        <div style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 200px;">
+                            <label for="filtroEmailMinhas" style="font-weight: 600; font-size: 0.9rem; white-space: nowrap;">
+                                Filtrar por e-mail:
+                            </label>
+                            <input 
+                                type="email" 
+                                id="filtroEmailMinhas" 
+                                placeholder="seu@facchini.com.br" 
+                                style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; flex: 1;"
+                                oninput="filtrarMinhasSolicitacoes()"
+                            />
+                        </div>
+                        <button class="btn-small" onclick="limparFiltroMinhas()">
+                            <i class="fa-solid fa-eraser"></i> Limpar Filtros
+                        </button>
+                    </div>
+
+                    <div class="table-container" style="margin-top: 0; box-shadow: none; border: none;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Número</th>
+                                    <th>Data/Hora</th>
+                                    <th>Material</th>
+                                    <th>Dimensões (B, L, C)</th>
+                                    <th>Solicitante</th>
+                                    <th>Motivo</th>                        
+                                    <th>Decisão</th>
+                                    <th>Status</th>
+                                    <th>Ação</th>
+                                    <th>Código Criado</th>
+                                    <th>Modificar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelaMinhasSolicitacoes">
+                                <tr>
+                                    <td colspan="11" style="text-align: center; color: #999;">
+                                        Digite seu e-mail para consultar suas solicitações.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="aba-historico" class="main-tab-content">
+    <div class="section">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; gap:12px; flex-wrap:wrap;">
+            <h2 style="margin:0;">📋 Histórico de Solicitações</h2>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <button
+                    type="button"
+                    onclick="abrirModalExclusaoSolicitacao()"
+                    class="btn-small btn-excluir-solicitacao"
+                >
+                    <i class="fa-solid fa-trash-can"></i>
+                    Deletar Solicitação
+                </button>
+
+                <button
+                    type="button"
+                    onclick="limparTodosFiltrosHistorico()"
+                    class="btn-small"
+                >
+                    <i class="fa-solid fa-eraser"></i>
+                    Limpar Filtros
+                </button>
+            </div>
+        </div>
+
+        <div class="table-container" style="margin-top: 0; box-shadow: none; border: none;">
+            <table>
+                <thead>
+    <tr id="filtros-historico">
+        <th>
+            Número<br>
+            <input type="text" class="filtro-hist-input" onkeyup="filtrarTabelaHistorico()" placeholder="Buscar..." 
+            style="width: 100%; margin-top: 5px; padding: 5px; border-radius: 4px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 12px;">
+        </th>
+        <th style="width:130px; min-width:130px; white-space:nowrap;">
+            Data/Hora<br>
+            <input type="text" class="filtro-hist-input" onkeyup="filtrarTabelaHistorico()" placeholder="Buscar..."
+            style="width:100%; margin-top:5px; padding:5px; border-radius:4px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:12px; white-space:nowrap;">
+        </th>
+
+        <th>
+            Material<br>
+            <select id="filtroMat" class="filtro-hist-select" onchange="filtrarTabelaHistorico()" 
+            style="width: 100%; margin-top: 5px; padding: 5px; border-radius: 4px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 12px;">
+                <option value="">Todos</option>
+            </select>
+        </th>
+        <th>
+            Dimensões (B, L, C)<br>
+            <select id="filtroDim" class="filtro-hist-select" onchange="filtrarTabelaHistorico()" 
+            style="width: 100%; margin-top: 5px; padding: 5px; border-radius: 4px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 12px;">
+                <option value="">Todas</option>
+            </select>
+        </th>
+        <th>
+            Solicitante<br>
+            <select id="filtroSol" class="filtro-hist-select" onchange="filtrarTabelaHistorico()" 
+            style="width: 100%; margin-top: 5px; padding: 5px; border-radius: 4px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 12px;">
+                <option value="">Todos</option>
+            </select>
+        </th>
+
+        <th>
+            Motivo<br>
+            <input type="text" class="filtro-hist-input" onkeyup="filtrarTabelaHistorico()" placeholder="Buscar..." 
+            style="width: 100%; margin-top: 5px; padding: 5px; border-radius: 4px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 12px;">
+        </th>
+
+        <th>
+            Decisão<br>
+            <select id="filtroDec" class="filtro-hist-select" onchange="filtrarTabelaHistorico()" 
+            style="width: 100%; margin-top: 5px; padding: 5px; border-radius: 4px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 12px;">
+                <option value="">Todas</option>
+            </select>
+        </th>
+        <th>
+            Status<br>
+            <select id="filtroStat" class="filtro-hist-select" onchange="filtrarTabelaHistorico()" 
+            style="width: 100%; margin-top: 5px; padding: 5px; border-radius: 4px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 12px;">
+                <option value="">Todos</option>
+            </select>
+        </th>
+        <th>
+            Ação
+            <select id="filtroAcao" class="filtro-hist-select" onchange="filtrarTabelaHistorico()"
+            style="width: 100%; margin-top: 5px; padding: 5px; border-radius: 4px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 12px;">    
+                <option value="">Todos</option>
+                <option value="pendente">Pendente</option>
+                <option value="decidido">Decidido</option>
+            </select>
+        </th>
+        <th>
+            Código Criado
+            <select id="filtroCodigo" class="filtro-hist-select" onchange="filtrarTabelaHistorico()"
+            style="width: 100%; margin-top: 5px; padding: 5px; border-radius: 4px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 12px;">    
+                <option value="">Todos</option>
+                <option value="com">Com Código</option>
+                <option value="sem">Sem Código</option>
+            </select>
+        </th>
+    </tr>
+</thead>
+                <tbody id="tabelaSolicitacoes">
+                    <tr><td colspan="9" style="text-align: center; color: #999;">Nenhuma solicitação analisada</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ABA CADASTROS -->
+<div id="aba-cadastros" class="main-tab-content">
+  <div class="sol-wrapper">
+
+    <!-- Sub-tabs -->
+    <div class="cad-tabs-header">
+      <button class="cad-tab-btn active" onclick="abrirAbaInterna('aba-chapas-cadastro', this)">
+        <i class="fas fa-layer-group"></i> Cadastro de Chapas
+      </button>
+      <button class="cad-tab-btn" onclick="abrirAbaInterna('aba-bobinas-cadastro', this)">
+        <i class="fas fa-circle-notch"></i> Cadastro de Bobinas
+      </button>
+      <button class="cad-tab-btn" onclick="abrirAbaInterna('aba-usuarios-cadastro', this)">
+        <i class="fas fa-users"></i> Usuários
+      </button>
+    </div>
+
+    <!-- ══════════════ CHAPAS ══════════════ -->
+    <div id="aba-chapas-cadastro" class="tab-content show">
+
+      <!-- Cabeçalho -->
+      <div class="sol-header">
+        <div class="sol-header-icon" style="background:rgba(230,0,0,0.08); color:#e60000;">
+          <i class="fas fa-layer-group"></i>
+        </div>
+        <div>
+          <h2 class="sol-title">Nova Chapa</h2>
+          <p class="sol-subtitle">Preencha os campos obrigatórios e clique em adicionar</p>
+        </div>
+      </div>
+
+      <div class="sol-card">
+
+        <!-- Seção Identificação -->
+        <div class="sol-section">
+          <div class="sol-section-label">
+            <i class="fas fa-barcode"></i> Identificação
+          </div>
+          <div class="sol-grid sol-grid--1col">
+
+            <!-- Campo Código -->
+            <div class="sol-field sol-field--full">
+              <label class="sol-label" for="chapaCodigo">
+                Código da Chapa <span class="sol-required">*</span>
+              </label>
+              <input class="sol-input" type="text" id="chapaCodigo"
+                     placeholder="Ex: CH-001" autocomplete="off">
+            </div>
+
+            <!-- Campo Material -->
+            <div class="sol-field sol-field--full">
+              <label class="sol-label" for="chapaMaterial">
+                Material <span class="sol-required">*</span>
+              </label>
+              <select class="sol-input" id="chapaMaterial">
+                <option value="" disabled selected>Selecione o material...</option>
+                <option value="A572 GR50">A572 GR50</option>
+                <option value="Alumínio">Alumínio</option>
+                <option value="Alumínio Xadrez">Alumínio Xadrez</option>
+                <option value="Alumínio Branco">Alumínio Branco</option>
+                <option value="Domex/Docol">Domex/Docol</option>
+                <option value="Galvanizado">Galvanizado</option>
+                <option value="Hardox/Ravur">Hardox/Ravur</option>
+                <option value="Inox 430">Inox 430</option>
+                <option value="Inox 410D">Inox 410D</option>
+                <option value="Inox 410M">Inox 410M</option>
+                <option value="Inox Aisi 304">Inox Aisi 304</option>
+                <option value="Inox Endur 300">Inox Endur 300</option>
+                <option value="LN 28">LN 28</option>
+                <option value="LNE 380">LNE 380</option>
+                <option value="LNE 600">LNE 600</option>
+                <option value="LNE 700">LNE 700</option>
+                <option value="RER 250">RER 250</option>
+                <option value="SAC 300">SAC 300</option>
+                <option value="SAE 1006 BFF">SAE 1006 BFF</option>
+                <option value="SAE 1008 BFF">SAE 1008 BFF</option>
+                <option value="SAE 1010 BFF">SAE 1010 BFF</option>
+                <option value="SAE 1008 BQ">SAE 1008 BQ</option>
+                <option value="SAE 1008 BQ XADREZ">SAE 1008 BQ Xadrez</option>
+                <option value="SAE 1010/20">SAE 1010/20</option>
+                <option value="TUB 260">TUB 260</option>
+                <option value="Aço Xadrez">Aço Xadrez</option>
+                <option value="Pré-pintada">Pré-pintada</option>
+              </select>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="sol-divider"></div>
+
+        <!-- Seção Dimensões -->
+        <div class="sol-section">
+          <div class="sol-section-label">
+            <i class="fas fa-ruler-combined"></i> Dimensões
+          </div>
+          <div class="sol-grid">
+
+            <div class="sol-field">
+              <label class="sol-label" for="chapaBitola">
+                Bitola (mm) <span class="sol-required">*</span>
+              </label>
+	      <input class="sol-input" type="text" id="chapaBitola" inputmode="decimal" placeholder="Ex: 1.5">
+            </div>
+
+            <div class="sol-field">
+              <label class="sol-label" for="chapaLargura">
+                Largura (mm) <span class="sol-required">*</span>
+              </label>
+              <input class="sol-input" type="number" id="chapaLargura" placeholder="Ex: 1000">
+            </div>
+
+            <div class="sol-field sol-field--full">
+              <label class="sol-label" for="chapaComprimento">
+                Comprimento (mm) <span class="sol-required">*</span>
+              </label>
+              <input class="sol-input" type="number" id="chapaComprimento" placeholder="Ex: 2000">
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Footer do card -->
+        <div class="sol-card-footer">
+          <button class="sol-btn-submit sol-btn-submit--chapa" id="btnAdicionarChapa" onclick="adicionarChapa()">
+            <span class="btn-spinner"></span>
+            <i class="fas fa-plus-circle btn-icon"></i> Adicionar Chapa
+          </button>
+        </div>
+
+      </div>
+    </div><!-- /aba-chapas-cadastro -->
+
+    <!-- ══════════════ BOBINAS ══════════════ -->
+    <div id="aba-bobinas-cadastro" class="tab-content">
+
+      <!-- Cabeçalho -->
+      <div class="sol-header">
+        <div class="sol-header-icon" style="background:rgba(230,0,0,0.08); color:#e60000;">
+          <i class="fas fa-circle-notch"></i>
+        </div>
+        <div>
+          <h2 class="sol-title">Nova Bobina</h2>
+          <p class="sol-subtitle">Preencha os campos obrigatórios e clique em adicionar</p>
+        </div>
+      </div>
+
+      <div class="sol-card">
+
+        <!-- Seção Identificação -->
+        <div class="sol-section">
+          <div class="sol-section-label">
+            <i class="fas fa-barcode"></i> Identificação
+          </div>
+          <div class="sol-grid sol-grid--1col">
+
+            <!-- Campo Código -->
+            <div class="sol-field sol-field--full">
+              <label class="sol-label" for="bobinaCodigo">
+                Código da Bobina <span class="sol-required">*</span>
+              </label>
+              <input class="sol-input" type="text" id="bobinaCodigo"
+                     placeholder="Ex: BOB-001" autocomplete="off">
+            </div>
+
+            <!-- Campo Material -->
+            <div class="sol-field sol-field--full">
+              <label class="sol-label" for="bobinaMaterial">
+                Material <span class="sol-required">*</span>
+              </label>
+              <select class="sol-input" id="bobinaMaterial">
+                <option value="" disabled selected>Selecione o material...</option>
+                <option value="A572 GR50">A572 GR50</option>
+                <option value="Alumínio">Alumínio</option>
+                <option value="Alumínio Xadrez">Alumínio Xadrez</option>
+                <option value="Alumínio Branco">Alumínio Branco</option>
+                <option value="Domex/Docol">Domex/Docol</option>
+                <option value="Galvanizado">Galvanizado</option>
+                <option value="Hardox/Ravur">Hardox/Ravur</option>
+                <option value="Inox 430">Inox 430</option>
+                <option value="Inox 410D">Inox 410D</option>
+                <option value="Inox 410M">Inox 410M</option>
+                <option value="Inox Aisi 304">Inox Aisi 304</option>
+                <option value="Inox Endur 300">Inox Endur 300</option>
+                <option value="LN 28">LN 28</option>
+                <option value="LNE 380">LNE 380</option>
+                <option value="LNE 600">LNE 600</option>
+                <option value="LNE 700">LNE 700</option>
+                <option value="RER 250">RER 250</option>
+                <option value="SAC 300">SAC 300</option>
+                <option value="SAE 1006 BFF">SAE 1006 BFF</option>
+                <option value="SAE 1008 BFF">SAE 1008 BFF</option>
+                <option value="SAE 1010 BFF">SAE 1010 BFF</option>
+                <option value="SAE 1008 BQ">SAE 1008 BQ</option>
+                <option value="SAE 1008 BQ XADREZ">SAE 1008 BQ Xadrez</option>
+                <option value="SAE 1010/20">SAE 1010/20</option>
+                <option value="TUB 260">TUB 260</option>
+                <option value="Aço Xadrez">Aço Xadrez</option>
+                <option value="Pré-pintada">Pré-pintada</option>
+              </select>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="sol-divider"></div>
+
+        <!-- Seção Dimensões -->
+        <div class="sol-section">
+          <div class="sol-section-label">
+            <i class="fas fa-ruler-combined"></i> Dimensões
+          </div>
+          <div class="sol-grid">
+
+            <div class="sol-field">
+              <label class="sol-label" for="bobinaBitola">
+                Bitola (mm) <span class="sol-required">*</span>
+              </label>
+	      <input class="sol-input" type="text" id="bobinaBitola" inputmode="decimal" placeholder="Ex: 1.5">
+            </div>
+
+            <div class="sol-field">
+              <label class="sol-label" for="bobinaLargura">
+                Largura (mm) <span class="sol-required">*</span>
+              </label>
+              <input class="sol-input" type="number" id="bobinaLargura" placeholder="Ex: 1000">
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Footer do card -->
+        <div class="sol-card-footer">
+          <button class="sol-btn-submit sol-btn-submit--bobina" id="btnAdicionarBobina" onclick="adicionarBobina()">
+            <span class="btn-spinner"></span>
+            <i class="fas fa-plus-circle btn-icon"></i> Adicionar Bobina
+          </button>
+        </div>
+
+      </div>
+    </div><!-- /aba-bobinas-cadastro -->
+
+    <!-- ══════════════ USUÁRIOS ══════════════ -->
+    <div id="aba-usuarios-cadastro" class="tab-content">
+
+      <div class="sol-header">
+        <div
+          class="sol-header-icon"
+          style="
+            background:rgba(37,99,235,0.08);
+            color:#2563eb;
+          "
+        >
+          <i class="fas fa-users"></i>
+        </div>
+
+        <div>
+          <h2 class="sol-title">
+            Usuários e notificações
+          </h2>
+
+          <p class="sol-subtitle">
+            Defina separadamente quem recebe novas solicitações,
+            aprovações/reprovações e códigos criados.
+          </p>
+        </div>
+      </div>
+
+      <div class="sol-card">
+        <div class="sol-section">
+
+          <div class="sol-section-label">
+            <i class="fas fa-envelope"></i>
+            Recebimento de e-mails
+          </div>
+
+          <p
+            style="
+              color:#64748b;
+              font-size:0.86rem;
+              margin:0 0 18px;
+            "
+          >
+            O solicitante continua recebendo o resultado da aprovação,
+            reprovação e o código. As opções abaixo definem também os
+            destinatários internos de cada etapa.
+          </p>
+
+          <div
+            style="
+              width:100%;
+              overflow-x:auto;
+              border:1px solid #e2e8f0;
+              border-radius:10px;
+            "
+          >
+            <table
+              style="
+                width:100%;
+                min-width:1100px;
+                border-collapse:collapse;
+                background:#ffffff;
+              "
+            >
+              <thead>
+                <tr
+                  style="
+                    background:#f8fafc;
+                    color:#334155;
+                    text-align:left;
+                  "
+                >
+                  <th style="padding:12px 14px;">
+                    Funcionário
+                  </th>
+
+                  <th style="padding:12px 14px;">
+                    E-mail
+                  </th>
+
+                  <th style="padding:12px 14px;">
+                    Perfil
+                  </th>
+
+                  <th style="padding:12px 14px;">
+                    Situação
+                  </th>
+
+                  <th class="usuario-notificacao-cabecalho">
+                    Nova solicitação
+                  </th>
+
+                  <th class="usuario-notificacao-cabecalho">
+                    Aprovação / Reprovação
+                  </th>
+
+                  <th class="usuario-notificacao-cabecalho">
+                    Código criado
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody id="tabelaUsuariosBotao">
+                <tr>
+                  <td
+                    colspan="7"
+                    style="
+                      padding:20px;
+                      text-align:center;
+                      color:#64748b;
+                    "
+                  >
+                    Carregando usuários...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- /aba-usuarios-cadastro -->
+
+  </div>
+</div>
+
+    
+<!-- MODAL EXCLUIR SOLICITAÇÃO -->
+<div
+    id="modalExcluirSolicitacao"
+    class="modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tituloModalExcluirSolicitacao"
+    style="display:none;"
+    onclick="
+        if (event.target === this) {
+            fecharModalExclusaoSolicitacao();
+        }
+    "
+>
+    <div class="modal-neo" style="max-width:480px;">
+        <div
+            class="modal-neo-stripe"
+            style="
+                background:
+                    linear-gradient(135deg, #dc2626, #991b1b);
+            "
+        ></div>
+
+        <div class="modal-neo-head">
+            <div
+                class="modal-neo-icon"
+                style="
+                    background:rgba(220,38,38,0.1);
+                    color:#dc2626;
+                "
+            >
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+
+            <div>
+                <div
+                    id="tituloModalExcluirSolicitacao"
+                    class="modal-neo-title"
+                >
+                    Excluir Solicitação
+                </div>
+
+                <div class="modal-neo-sub">
+                    Informe o número completo da solicitação
+                </div>
+            </div>
+
+            <button
+                type="button"
+                class="modal-neo-close"
+                onclick="fecharModalExclusaoSolicitacao()"
+                aria-label="Fechar"
+            >
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div
+            class="modal-neo-alert"
+            style="
+                border-color:rgba(220,38,38,0.2);
+                background:rgba(220,38,38,0.05);
+            "
+        >
+            <i
+                class="fa-solid fa-triangle-exclamation"
+                style="color:#dc2626;"
+            ></i>
+
+            <div>
+                Esta ação é definitiva. Solicitações pendentes,
+                aprovadas ou reprovadas podem ser excluídas.
+            </div>
+        </div>
+
+        <div class="modal-neo-body">
+            <label
+                for="numeroSolicitacaoExclusao"
+                class="modal-neo-label"
+            >
+                Número da solicitação
+            </label>
+
+            <input
+                id="numeroSolicitacaoExclusao"
+                type="text"
+                class="modal-neo-input"
+                placeholder="Exemplo: CHAPA-100"
+                maxlength="30"
+                autocomplete="off"
+                autocapitalize="characters"
+                oninput="
+                    this.value = this.value.toUpperCase();
+                    mostrarErroModalExclusaoSolicitacao('');
+                "
+                onkeydown="
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+                        confirmarExclusaoSolicitacao();
+                    }
+
+                    if (event.key === 'Escape') {
+                        fecharModalExclusaoSolicitacao();
+                    }
+                "
+            >
+
+            <div
+                id="modalExcluirSolicitacaoErro"
+                style="
+                    display:none;
+                    margin-top:10px;
+                    padding:10px 12px;
+                    border-radius:8px;
+                    background:#fef2f2;
+                    border:1px solid #fecaca;
+                    color:#b91c1c;
+                    font-size:0.88rem;
+                    font-weight:600;
+                "
+            ></div>
+        </div>
+
+        <div class="modal-neo-footer">
+            <button
+                type="button"
+                class="modal-neo-btn modal-neo-btn-ghost"
+                onclick="fecharModalExclusaoSolicitacao()"
+            >
+                Cancelar
+            </button>
+
+            <button
+                type="button"
+                id="btnConfirmarExclusaoSolicitacao"
+                class="modal-neo-btn modal-neo-btn-danger"
+                onclick="confirmarExclusaoSolicitacao()"
+            >
+                <i class="fa-solid fa-trash-can"></i>
+                Excluir definitivamente
+            </button>
+        </div>
+    </div>
+</div>
+
+
+<!-- MODAL EDITAR SOLICITAÇÃO -->
+<div id="modalEdicao" class="modal-overlay">
+    <div class="modal-container modal-lg">
+
+        <div class="modal-header">
+            <div class="modal-header-icon">
+                <i class="fas fa-edit"></i>
+            </div>
+            <div class="modal-title-group">
+                <div class="modal-title">Editar Solicitação</div>
+                <div class="modal-subtitle">Altere os dados do registro</div>
+            </div>
+            <button class="modal-close-btn" onclick="fecharModalEdicao()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <input type="hidden" id="editId">
+            <form id="formEdicao" onsubmit="salvarEdicao(event)">
+                <div class="modal-form">
+
+                    <div class="modal-field">
+                        <label>Material</label>
+                        <select id="editMaterial" required>
+                            <option value="" disabled>Selecione o material...</option>
+                            <option>A572 GR50</option>
+                            <option>Alumínio</option>
+                            <option>Alumínio Xadrez</option>
+                            <option>Alumínio Branco</option>
+                            <option>Domex/Docol</option>
+                            <option>Galvanizado</option>
+                            <option>Hardox/Ravur</option>
+                            <option>Inox 430</option>
+                            <option>Inox 410D</option>
+                            <option>Inox 410M</option>
+                            <option>Inox Aisi 304</option>
+                            <option>Inox Endur 300</option>
+                            <option>LN 28</option>
+                            <option>LNE 380</option>
+                            <option>LNE 600</option>
+                            <option>LNE 700</option>
+                            <option>RER 250</option>
+                            <option>SAC 300</option>
+                            <option>SAE 1006 BFF</option>
+                            <option>SAE 1008 BFF</option>
+                            <option>SAE 1010 BFF</option>
+                            <option>SAE 1008 BQ</option>
+                            <option>SAE 1008 BQ Xadrez</option>
+                            <option>SAE 1010/20</option>
+                            <option>TUB 260</option>
+                            <option>Aço Xadrez</option>
+                            <option>Pré-pintada</option>
+                        </select>
+                    </div>
+
+                    <div class="modal-form-row">
+                        <div class="modal-field">
+                            <label>Bitola (mm)</label>
+                            <input type="number" step="0.01" id="editBitola" placeholder="Ex: 3.00" required>
+                        </div>
+                        <div class="modal-field">
+                            <label>Largura (mm)</label>
+                            <input type="number" step="0.01" id="editLargura" placeholder="Ex: 1200" required>
+                        </div>
+                    </div>
+
+                    <div class="modal-field">
+                        <label>Comprimento (mm)</label>
+                        <input type="number" step="0.01" id="editComprimento" placeholder="Ex: 3000" required>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+
+        <div class="modal-footer">
+            <button class="modal-btn modal-btn-secondary" onclick="fecharModalEdicao()">
+                Cancelar
+            </button>
+            <button class="modal-btn modal-btn-primary" onclick="document.getElementById('formEdicao').requestSubmit()">
+                <i class="fas fa-save"></i> Salvar Alterações
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<!-- MODAL UPLOAD CONSUMO -->
+<div id="modal-upload-consumo" class="modal-overlay">
+    <div class="modal-container modal-md">
+
+        <!-- Header -->
+        <div class="modal-header">
+            <div class="modal-header-icon">
+                <i class="fas fa-file-arrow-up"></i>
+            </div>
+            <div class="modal-title-group">
+                <div class="modal-title">Importar Planilha</div>
+                <div class="modal-subtitle">Dados de consumo por fábrica</div>
+            </div>
+            <button class="modal-close-btn" onclick="fecharUploadConsumo()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <!-- Body -->
+        <div class="modal-body">
+
+            <!-- Arquivo -->
+            <div class="modal-form">
+                <div class="modal-field">
+                    <label>Arquivo .xlsx</label>
+                    <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px dashed var(--border);border-radius:10px;cursor:pointer;background:var(--surface-1);transition:all 0.2s;"
+                        onmouseenter="this.style.borderColor='var(--secondary)'" onmouseleave="this.style.borderColor='var(--border)'">
+                        <i class="fas fa-paperclip" style="color:var(--text-muted);"></i>
+                        <span id="upload-filename" style="font-size:0.85rem;color:var(--text-light);">Nenhum arquivo selecionado</span>
+                        <input type="file" accept=".xlsx" onchange="onFileConsumoSelecionado(this)" style="display:none;">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Progress -->
+            <div id="upload-progress-wrap" style="display:none;margin-top:16px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                    <span style="font-size:0.75rem;font-weight:600;color:var(--text-light);">Progresso</span>
+                    <span id="upload-progress-label" style="font-size:0.75rem;color:var(--text-muted);">Aguardando...</span>
+                </div>
+                <div style="height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden;">
+                    <div id="upload-progress-bar" style="height:100%;width:0%;background:var(--secondary);border-radius:99px;transition:width 0.3s ease;"></div>
+                </div>
+            </div>
+
+            <!-- Resultado -->
+            <div id="upload-resultado" style="display:none;margin-top:16px;"></div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="modal-footer">
+            <button class="modal-btn modal-btn-secondary" onclick="fecharUploadConsumo()">
+                Cancelar
+            </button>
+            <button id="btn-confirmar-upload" class="modal-btn modal-btn-primary" onclick="confirmarUploadConsumo()">
+                <i class="fas fa-file-import"></i> Confirmar Importação
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<!-- DRILL-DOWN MODAL -->
+<div id="modal-drilldown" role="dialog" aria-modal="true" aria-labelledby="dd-title">
+  <div class="modal-drilldown-container">
+    <div class="modal-drilldown-header">
+      <div class="modal-drilldown-title-group">
+        <span id="dd-icon" class="modal-drilldown-icon"></span>
+        <div>
+          <div id="dd-title" class="modal-drilldown-title"></div>
+          <div id="dd-subtitle" class="modal-drilldown-subtitle"></div>
+        </div>
+      </div>
+      <button class="modal-drilldown-close" onclick="fecharDrillDown()" aria-label="Fechar">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div id="dd-filters" class="modal-drilldown-filters" style="display:none"></div>
+    <div id="dd-body" class="modal-drilldown-body"></div>
+  </div>
+</div>
+
+<div id="loadingOverlay" class="loading-overlay" aria-hidden="true">
+    <div class="loading-box" role="alert" aria-live="assertive" aria-busy="true">
+        <div class="loading-spinner"></div>
+        <div class="loading-title">Processando...</div>
+        <div class="loading-text">Aguarde a conclusão da operação.</div>
+    </div>
+</div>
+
+<div id="resultado-modal" class="resultado-modal-overlay" aria-hidden="true">
+  <div class="resultado-modal-card" role="dialog" aria-modal="true" aria-labelledby="resultadoModalTitulo">
+    <div class="resultado-modal-header">
+      <div class="resultado-modal-icon" id="resultadoModalIcon">
+        <i class="fas fa-circle-info"></i>
+      </div>
+      <div class="resultado-modal-titlebox">
+        <h3 id="resultadoModalTitulo">Resultado da análise</h3>
+        <p id="resultadoModalSubtitulo">Solicitação analisada com sucesso</p>
+      </div>
+      <button type="button" class="resultado-modal-close" id="resultadoModalFechar" aria-label="Fechar resultado">×</button>
+    </div>
+
+    <div class="resultado-modal-body">
+      <div id="resultadoModalChapa" class="resultado-modal-chapa"></div>
+      <div id="resultadoModalMensagem" class="resultado-modal-mensagem"></div>
+      <div id="resultadoModalDetalhes" class="resultado-modal-detalhes"></div>
+    </div>
+
+    <div class="resultado-modal-footer">
+      <button type="button" class="modal-btn modal-btn-primary" id="resultadoModalOk">Fechar</button>
+    </div>
+  </div>
+</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>
