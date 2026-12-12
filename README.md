@@ -1,61 +1,44 @@
 # Gestão de Chapas
 
+**Classificação:** sistema interno · **Branch principal:** `main`
+
+## Visão geral
+
 Aplicação web para registrar e acompanhar solicitações de novos códigos de chapas, consultar chapas e bobinas, apoiar a gestão de consumo e manter histórico das tratativas.
 
-## Funcionalidades identificadas
+## Funcionalidades
 
 - Registro e acompanhamento de solicitações de novos códigos de chapas.
 - Consulta e gestão de chapas e bobinas.
-- Fluxos de decisão e atualização de status das solicitações.
-- Consulta pública de solicitações e área administrativa.
-- Gestão de usuários e notificações.
-- Anexos e modelos de e-mail para eventos do processo.
+- Fluxos de decisão e atualização de status.
+- Consulta de solicitações e área administrativa.
+- Gestão de usuários, notificações e modelos de e-mail.
 - Importação de dados de consumo e consulta por fábrica.
 - Indicadores, históricos, filtros e exportações.
 - Sessão com encerramento por inatividade configurado para 30 minutos.
 
-## Arquitetura e dependências
+## Tecnologias e arquitetura
 
-O repositório contém o frontend e artefatos de estrutura do Supabase. O JavaScript também consome endpoints HTTP /api/* para autenticação, solicitações, chapas, bobinas, usuários e consumo.
+Frontend em HTML5, CSS3 e JavaScript. Integrações identificadas com Supabase/PostgreSQL, EmailJS, SheetJS/XLSX, Chart.js e API HTTP externa sob `/api/*`. O backend que implementa os endpoints principais não está presente nesta pasta; o inicializador genérico pode servir arquivos estáticos, mas não substitui o backend.
 
-**O backend que implementa esses endpoints não está presente nesta pasta.** O BAT incluído é um inicializador genérico: quando não encontra portal_server.py, inicia apenas python -m http.server. Portanto, a interface pode ser servida estaticamente, mas os fluxos que dependem de /api/* exigem o backend corporativo correspondente.
+## Configuração e execução
 
-## Tecnologias
+Copie `config.example.js` para `config.js` e configure somente URL/chaves públicas autorizadas do Supabase e EmailJS. Configure RLS e permissões no banco. Nunca use `service_role` no frontend. Configure também o backend corporativo que atende `/api/*`.
 
-- HTML5, CSS3 e JavaScript.
-- Supabase JS / PostgreSQL para operações de dados específicas.
-- EmailJS para notificações.
-- SheetJS/XLSX para importação e exportação de planilhas.
-- Chart.js para indicadores.
-- API HTTP externa para autenticação e operações principais.
-
-## Configuração
-
-1. Copie config.example.js para config.js.
-2. Configure SUPABASE_URL, SUPABASE_KEY e EMAILJS_PUBLIC_KEY.
-3. Utilize somente chaves públicas/publishable no frontend; nunca use service_role.
-4. Configure RLS, autenticação e permissões no Supabase.
-5. Configure o backend corporativo que atende os endpoints /api/*.
-
-A configuração local config.js é ignorada pelo Git.
+No Windows, `iniciar-servidor-facchini-multissistemas.bat` pode iniciar o servidor estático. A execução isolada não implementa os endpoints.
 
 ## Banco de dados
 
-A pasta dados_supabase/ contém scripts de schema e índices, além de registros visuais de configuração. Os arquivos de exportação de linhas e planilhas operacionais foram mantidos fora do repositório por conterem dados corporativos.
+`dados_supabase/` contém scripts de schema e índices e evidências visuais de configuração. Exportações de linhas e planilhas operacionais foram excluídas por conterem dados corporativos. Consulte `dados_supabase/README.md` e `docs/DATA_EXCLUSIONS.md`.
 
-Consulte dados_supabase/README.md e docs/DATA_EXCLUSIONS.md.
+## Dados, segurança e limitações
 
-## Execução local
+O repositório é privado. `config.js`, dados operacionais, planilhas, credenciais e exportações não devem ser versionados. A autenticação e as operações principais dependem do backend externo; validar RLS, permissões e endpoints no ambiente autorizado antes do uso.
 
-Em Windows, iniciar-servidor-facchini-multissistemas.bat pode iniciar o servidor estático. Para validar os fluxos completos, é necessário conectar o backend/API correspondente. O servidor estático isolado não implementa os endpoints.
+## Estrutura principal
 
-## Estrutura
-
-- index.html, style.css, script.js: frontend.
-- layout_emailjs_*.html: modelos de notificação.
-- config.example.js: configuração de exemplo sem credenciais.
-- dados_supabase/schema/: definição de tabelas.
-- dados_supabase/indexes/: índices.
-- dados_supabase/: evidências visuais de configuração do banco.
-
-Consulte PROJECT_CONTEXT.md e CHANGELOG.md.
+- `index.html`, `style.css`, `script.js`: frontend.
+- `layout_emailjs_*.html`: modelos de notificação.
+- `config.example.js`: modelo sem credenciais.
+- `dados_supabase/schema/` e `dados_supabase/indexes/`: estrutura do banco.
+- `PROJECT_CONTEXT.md` e `CHANGELOG.md`: arquitetura e histórico.
