@@ -1,6 +1,6 @@
 # Gestão de Chapas
 
-**Classificação:** sistema interno · **Branch principal:** `main`
+**Classificação:** sistema interno · **Visibilidade recomendada:** privada · **Branch principal:** `main`
 
 ## Visão geral
 
@@ -33,7 +33,7 @@ No Windows, `iniciar-servidor-facchini-multissistemas.bat` pode iniciar o servid
 
 ## Dados, segurança e limitações
 
-O repositório é privado. `config.js`, dados operacionais, planilhas, credenciais e exportações não devem ser versionados. A autenticação e as operações principais dependem do backend externo; validar RLS, permissões e endpoints no ambiente autorizado antes do uso.
+Este sistema contém regras de negócio e integrações corporativas; mantenha o repositório privado. `config.js`, dados operacionais, planilhas, credenciais e exportações não devem ser versionados. A autenticação e as operações principais dependem do backend externo; validar RLS, permissões e endpoints no ambiente autorizado antes do uso.
 
 ## Estrutura principal
 
