@@ -1,10 +1,6 @@
 # Gestão de Chapas
 
-**Classificação:** sistema interno · **Visibilidade:** pública · **Branch principal:** `main`
-
-## Visão geral
-
-Aplicação web para registrar e acompanhar solicitações de novos códigos de chapas, consultar chapas e bobinas, apoiar a gestão de consumo e manter histórico das tratativas.
+Sistema interno de apoio ao registro e acompanhamento de solicitações de novos códigos de chapas, consulta de chapas e bobinas, gestão de consumo e histórico das tratativas. Este repositório contém o frontend e documentação de apoio; não distribui o backend corporativo completo.
 
 ## Funcionalidades
 
@@ -19,13 +15,20 @@ Aplicação web para registrar e acompanhar solicitações de novos códigos de 
 
 ## Tecnologias e arquitetura
 
-Frontend em HTML5, CSS3 e JavaScript. Integrações identificadas com Supabase/PostgreSQL, EmailJS, SheetJS/XLSX, Chart.js e API HTTP externa sob `/api/*`. O backend que implementa os endpoints principais não está presente nesta pasta; o inicializador genérico pode servir arquivos estáticos, mas não substitui o backend.
+HTML5, CSS3 e JavaScript, com integrações identificadas com Supabase/PostgreSQL, EmailJS, SheetJS/XLSX, Chart.js e API HTTP externa sob `/api/*`. O backend que implementa os endpoints principais não está presente neste repositório.
 
 ## Configuração e execução
 
-Copie `config.example.js` para `config.js` e configure somente URL/chaves públicas autorizadas do Supabase e EmailJS. Configure RLS e permissões no banco. Nunca use `service_role` no frontend. Configure também o backend corporativo que atende `/api/*`.
+### Prévia local do frontend
 
-No Windows, `iniciar-servidor-facchini-multissistemas.bat` pode iniciar o servidor estático. A execução isolada não implementa os endpoints.
+No Windows, o inicializador [iniciar-servidor-facchini-multissistemas.bat](iniciar-servidor-facchini-multissistemas.bat) pode iniciar o servidor HTTP estático. Esse servidor entrega os arquivos da interface, mas **não implementa a API, a autenticação nem as operações de negócio do backend**. A prévia não equivale a um ambiente operacional completo.
+
+### Ambiente integrado
+
+1. Copie [config.example.js](config.example.js) para `config.js`.
+2. Configure somente a URL e as chaves públicas autorizadas do Supabase e do EmailJS.
+3. Configure RLS e permissões no banco.
+4. Disponibilize o backend corporativo autorizado que atende `/api/*` e valide as integrações antes de utilizar o sistema.
 
 ## Banco de dados
 
@@ -33,12 +36,12 @@ No Windows, `iniciar-servidor-facchini-multissistemas.bat` pode iniciar o servid
 
 ## Dados, segurança e limitações
 
-O repositório é público. Não versione dados operacionais, planilhas, credenciais, chaves ou exportações. A autenticação e as operações principais dependem do backend externo; valide RLS, permissões e endpoints no ambiente autorizado antes do uso. `config.js`, dados operacionais, planilhas, credenciais e exportações não devem ser versionados. A autenticação e as operações principais dependem do backend externo; validar RLS, permissões e endpoints no ambiente autorizado antes do uso.
+O repositório é público. Não versione `config.js`, dados operacionais, planilhas, credenciais, chaves privadas ou exportações; nunca utilize `service_role` no frontend. A autenticação e as operações principais dependem do backend externo. Valide RLS, permissões e endpoints no ambiente autorizado antes do uso.
 
 ## Estrutura principal
 
 - `index.html`, `style.css`, `script.js`: frontend.
-- `layout_emailjs_*.html`: modelos de notificação.
-- `config.example.js`: modelo sem credenciais.
+- `layout_emailjs_codigo_criado.html`, `layout_emailjs_codigo_solicitado.html` e `layout_emailj_novo_status.html`: modelos de notificação.
+- `config.example.js`: modelo de configuração.
 - `dados_supabase/schema/` e `dados_supabase/indexes/`: estrutura do banco.
-- `PROJECT_CONTEXT.md` e `CHANGELOG.md`: arquitetura e histórico.
+- [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) e [CHANGELOG.md](CHANGELOG.md): arquitetura e histórico.
