@@ -39,3 +39,7 @@ O backend responsável pelos endpoints /api/* não está incluído na pasta do p
 - RLS e permissões do Supabase devem ser validadas no projeto de destino.
 - Exportações SQL com linhas, planilhas de carteira/histórico e bases ODS foram excluídas do repositório por conterem dados operacionais.
 - A autenticação e autorização dos endpoints precisam ser aplicadas no backend, não apenas no frontend.
+
+## Revisão pública de 2026-12-13
+
+A versão atual usa exemplos sintéticos e configuração local nos pontos alterados; relatórios operacionais removidos quando indicado em PUBLICATION_REVIEW.md. SECURITY.md descreve o canal de relato. Os commits antigos não foram reescritos.
