@@ -1,5 +1,9 @@
 # Gestão de Chapas
 
+**Demonstração:** Prévia local do frontend; o backend completo não está publicado.
+
+**Validações:** [GitHub Actions](https://github.com/pedrodenadai29/solicitacao-de-chapas/actions)
+
 Sistema interno de apoio ao registro e acompanhamento de solicitações de novos códigos de chapas, consulta de chapas e bobinas, gestão de consumo e histórico das tratativas. Este repositório contém o frontend e documentação de apoio; não distribui o backend corporativo completo.
 
 ## Funcionalidades
