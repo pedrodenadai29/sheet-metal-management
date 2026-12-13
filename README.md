@@ -1,51 +1,38 @@
-# Gestão de Chapas
+# Sheet Metal Management
 
-**Demonstração:** Prévia local do frontend; o backend completo não está publicado.
+[Português (Brasil)](README.pt-BR.md) · [Automated checks](https://github.com/pedrodenadai29/solicitacao-de-chapas/actions) · [Visual portfolio](https://github.com/pedrodenadai29/pedrodenadai29/blob/main/docs/portfolio-previews.md)
 
-**Validações:** [GitHub Actions](https://github.com/pedrodenadai29/solicitacao-de-chapas/actions)
+## Overview
 
-Sistema interno de apoio ao registro e acompanhamento de solicitações de novos códigos de chapas, consulta de chapas e bobinas, gestão de consumo e histórico das tratativas. Este repositório contém o frontend e documentação de apoio; não distribui o backend corporativo completo.
+Frontend for managing sheet-metal and coil records, new-code requests, consumption lookup and request history. The public repository does not distribute the complete operational backend.
 
-## Funcionalidades
+## Features
 
-- Registro e acompanhamento de solicitações de novos códigos de chapas.
-- Consulta e gestão de chapas e bobinas.
-- Fluxos de decisão e atualização de status.
-- Consulta de solicitações e área administrativa.
-- Gestão de usuários, notificações e modelos de e-mail.
-- Importação de dados de consumo e consulta por fábrica.
-- Indicadores, históricos, filtros e exportações.
-- Sessão com encerramento por inatividade configurado para 30 minutos.
+- New sheet-code requests, status decisions and sheet/coil lookup.
+- Administrative workflow, users, notifications and email templates.
+- Consumption imports and plant-based consultation; indicators, filters, history and exports.
+- Session inactivity expiry configured for 30 minutes.
 
-## Tecnologias e arquitetura
+## Visual demonstration
 
-HTML5, CSS3 e JavaScript, com integrações identificadas com Supabase/PostgreSQL, EmailJS, SheetJS/XLSX, Chart.js e API HTTP externa sob `/api/*`. O backend que implementa os endpoints principais não está presente neste repositório.
+The complete workflow requires the external backend. No verified standalone screenshot is included; the public demo must not connect to real corporate records.
 
-## Configuração e execução
+## Technology stack
 
-### Prévia local do frontend
+HTML, CSS, JavaScript, Supabase/PostgreSQL, EmailJS, SheetJS/XLSX, Chart.js and external HTTP API under `/api/*`.
 
-No Windows, o inicializador [iniciar-servidor-facchini-multissistemas.bat](iniciar-servidor-facchini-multissistemas.bat) pode iniciar o servidor HTTP estático. Esse servidor entrega os arquivos da interface, mas **não implementa a API, a autenticação nem as operações de negócio do backend**. A prévia não equivale a um ambiente operacional completo.
+## Installation and usage
 
-### Ambiente integrado
+For the frontend preview on Windows, run `iniciar-servidor-facchini-multissistemas.bat`. This static server does not implement the API, authentication or operational backend.
 
-1. Copie [config.example.js](config.example.js) para `config.js`.
-2. Configure somente a URL e as chaves públicas autorizadas do Supabase e do EmailJS.
-3. Configure RLS e permissões no banco.
-4. Disponibilize o backend corporativo autorizado que atende `/api/*` e valide as integrações antes de utilizar o sistema.
+For an authorized integrated environment, copy `config.example.js` to `config.js`, configure public service keys and URLs, validate RLS and permissions, and provide the authorized backend implementing `/api/*`.
 
-## Banco de dados
+## Data, security and limitations
 
-`dados_supabase/` contém scripts de schema e índices e evidências visuais de configuração. Exportações de linhas e planilhas operacionais foram excluídas por conterem dados corporativos. Consulte `dados_supabase/README.md` e `docs/DATA_EXCLUSIONS.md`.
+Frontend-only preview is not operational acceptance testing. Keep operational exports, local configuration and private keys outside Git; never use a service-role key in the browser. The primary business operations depend on an external backend. Validate effective API access, RLS and permissions before operational use.
 
-## Dados, segurança e limitações
+## Project documentation
 
-O repositório é público. Não versione `config.js`, dados operacionais, planilhas, credenciais, chaves privadas ou exportações; nunca utilize `service_role` no frontend. A autenticação e as operações principais dependem do backend externo. Valide RLS, permissões e endpoints no ambiente autorizado antes do uso.
+[Project context](PROJECT_CONTEXT.md) · [Changelog](CHANGELOG.md) · [Database documentation](dados_supabase/README.md) · [Data exclusions](docs/DATA_EXCLUSIONS.md) · [Security](SECURITY.md)
 
-## Estrutura principal
-
-- `index.html`, `style.css`, `script.js`: frontend.
-- `layout_emailjs_codigo_criado.html`, `layout_emailjs_codigo_solicitado.html` e `layout_emailj_novo_status.html`: modelos de notificação.
-- `config.example.js`: modelo de configuração.
-- `dados_supabase/schema/` e `dados_supabase/indexes/`: estrutura do banco.
-- [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) e [CHANGELOG.md](CHANGELOG.md): arquitetura e histórico.
+The original Portuguese documentation is preserved in [README.pt-BR.md](README.pt-BR.md), including additional configuration details and limitations.
