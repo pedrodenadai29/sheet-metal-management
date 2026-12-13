@@ -14,9 +14,9 @@ const API_BASE_URL = '';
 
 // ===== SISTEMA DE INATIVIDADE =====
 const INATIVIDADE_MS = 30 * 60 * 1000; // 30 minutos
-const CHAVE_SESSAO_LOCAL = 'facchini_sessao_local';
-const CHAVE_ULTIMA_ATIVIDADE = 'facchini_ultima_atividade';
-const CHAVE_TOKEN_LOCAL = 'facchini_portal_chapas_token';
+const CHAVE_SESSAO_LOCAL = 'portfolio_chapas_session';
+const CHAVE_ULTIMA_ATIVIDADE = 'portfolio_chapas_last_activity';
+const CHAVE_TOKEN_LOCAL = 'portfolio_chapas_token';
 
 let timerInatividade = null;
 let avisoInatividade = null;
@@ -1634,7 +1634,7 @@ async function analisarSolicitacao() {
         document.getElementById('solArquivo');
 
     const emailValido =
-        /^[a-zA-Z0-9._%+\-]+@facchini\.com\.br$/
+        /^[a-zA-Z0-9._%+\-]+@example.com$/
             .test(emailSolicitante);
 
     if (!emailValido) {
@@ -1647,7 +1647,7 @@ async function analisarSolicitacao() {
         }
 
         mostrarStatusAnalise(
-            'Use apenas o seu e-mail @facchini.com.br.',
+            'Informe um e-mail válido.',
             'error'
         );
 
