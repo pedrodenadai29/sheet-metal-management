@@ -6,6 +6,14 @@
 
 Sistema interno de apoio ao registro e acompanhamento de solicitações de novos códigos de chapas, consulta de chapas e bobinas, gestão de consumo e histórico das tratativas. Este repositório contém o frontend e documentação de apoio; não distribui o backend corporativo completo.
 
+## É preciso solicitar um novo código de chapa?
+
+1. Consulte chapas e bobinas existentes antes de abrir uma solicitação. Confira a especificação do material e o consumo na unidade de interesse.
+2. Se não encontrar um cadastro compatível, registre a solicitação e acompanhe a decisão administrativa pelo histórico de situações.
+3. Consulte o histórico para distinguir a solicitação do código já criado. A comunicação por e-mail depende das integrações configuradas no ambiente de uso.
+
+**Para explorar o código** · [index.html](index.html)
+
 ## Funcionalidades
 
 - Registro e acompanhamento de solicitações de novos códigos de chapas.
