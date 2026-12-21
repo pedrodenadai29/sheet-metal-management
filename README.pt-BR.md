@@ -8,6 +8,12 @@
 
 Sistema interno de apoio ao registro e acompanhamento de solicitações de novos códigos de chapas, consulta de chapas e bobinas, gestão de consumo e histórico das tratativas. Este repositório contém o frontend e documentação de apoio; não distribui o backend corporativo completo.
 
+## Demonstração visual
+
+![Opções de solicitação de código de chapa e acesso à gerência](docs/demo-preview.jpg)
+
+Prévia local da tela de entrada. O solicitante pode iniciar um pedido de código de chapa. O acesso à gerência exige autenticação. Nenhum e-mail foi enviado.
+
 ## Exemplo ilustrativo
 
 Solicitações duplicadas podem surgir quando a busca considera só parte da especificação. Cruze os filtros técnicos antes de encaminhar o pedido de cadastro.

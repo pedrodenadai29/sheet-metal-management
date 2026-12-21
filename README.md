@@ -8,6 +8,12 @@
 
 Frontend for managing sheet-metal and coil records, new-code requests, consumption lookup and request history. The public repository does not distribute the complete operational backend.
 
+## Visual demonstration
+
+![Sheet code request and management access options](docs/demo-preview.jpg)
+
+Local preview of the role selection screen. Requesters can start a sheet code request. Management access requires authentication. No email was sent.
+
 ## Worked example
 
 Partial specifications can lead to duplicate requests. Combine technical filters before submitting a new record.
