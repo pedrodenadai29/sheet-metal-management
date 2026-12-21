@@ -6,6 +6,14 @@
 
 Frontend for managing sheet-metal and coil records, new-code requests, consumption lookup and request history. The public repository does not distribute the complete operational backend.
 
+## Is a new sheet code needed?
+
+1. Search existing sheet and coil records before opening a request. Check the material specification and consumption at the relevant plant.
+2. If no record matches, submit a request and follow the administrative decision through the status history.
+3. Use the history to distinguish a requested code from one already created. Email delivery depends on the integrations configured in the operating environment.
+
+**Explore the code** · [index.html](index.html)
+
 ## Features
 
 - New sheet-code requests, status decisions and sheet/coil lookup.
@@ -35,4 +43,4 @@ Frontend-only preview is not operational acceptance testing. Keep operational ex
 
 [Project context](PROJECT_CONTEXT.md) · [Changelog](CHANGELOG.md) · [Database documentation](dados_supabase/README.md) · [Data exclusions](docs/DATA_EXCLUSIONS.md) · [Security](SECURITY.md)
 
-The original Portuguese documentation is preserved in [README.pt-BR.md](README.pt-BR.md), including additional configuration details and limitations.
+For configuration details and limitations in Portuguese, see [README.pt-BR.md](README.pt-BR.md).
