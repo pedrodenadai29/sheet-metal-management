@@ -1,16 +1,38 @@
 # Gestão de Chapas
 
+![JavaScript](https://img.shields.io/badge/JavaScript-16324F?style=flat-square) ![Supabase](https://img.shields.io/badge/Supabase-096B66?style=flat-square) ![EmailJS](https://img.shields.io/badge/EmailJS-365B89?style=flat-square) ![XLSX](https://img.shields.io/badge/XLSX-635084?style=flat-square)
+
 **Demonstração:** Prévia local do frontend; o backend completo não está publicado.
 
-**Validações:** [GitHub Actions](https://github.com/pedrodenadai29/sheet-metal-management/actions)
+[English](README.md) · [GitHub Actions](https://github.com/pedrodenadai29/sheet-metal-management/actions)
 
 Sistema interno de apoio ao registro e acompanhamento de solicitações de novos códigos de chapas, consulta de chapas e bobinas, gestão de consumo e histórico das tratativas. Este repositório contém o frontend e documentação de apoio; não distribui o backend corporativo completo.
+
+## Exemplo ilustrativo
+
+Solicitações duplicadas podem surgir quando a busca considera só parte da especificação. Cruze os filtros técnicos antes de encaminhar o pedido de cadastro.
+
+| Situação | Como interpretar |
+| --- | --- |
+| Mesmo material e mesma bitola | Confira também a largura e os demais atributos do registro encontrado. |
+| Largura diferente da solicitada | Refine a consulta e verifique o histórico de solicitações antes de abrir outra. |
 
 ## É preciso solicitar um novo código de chapa?
 
 1. Consulte chapas e bobinas existentes antes de abrir uma solicitação. Confira a especificação do material e o consumo na unidade de interesse.
 2. Se não encontrar um cadastro compatível, registre a solicitação e acompanhe a decisão administrativa pelo histórico de situações.
 3. Consulte o histórico para distinguir a solicitação do código já criado. A comunicação por e-mail depende das integrações configuradas no ambiente de uso.
+
+## Fluxo de trabalho
+
+```mermaid
+flowchart TD
+    A["Consulta"] --> B["Chapas e bobinas"]
+    B --> C["Consumo por unidade"]
+    A --> D["Solicitação"]
+    D --> E["Decisão"]
+    E --> F["Histórico"]
+```
 
 **Para explorar o código** · [index.html](index.html)
 
